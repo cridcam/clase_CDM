@@ -40,6 +40,8 @@ nav{max-height:65vh;overflow:auto;padding:2px 5px 3px 2px;margin:0 -5px 0 -2px}
 .exercise{margin-top:20px;border-top:1px solid var(--line);padding-top:22px}
 .exercise-head{margin-bottom:10px}h3{margin:0;font-size:1.13rem}#level-label{font-size:.9rem;color:var(--gold);font-weight:700}
 #question{font-size:1.1rem;margin-bottom:19px}
+math{font-size:1.06em}
+.math math{font-size:1em}
 .math{font-family:Georgia,serif;font-size:1.12em}
 .fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.09;padding:0 .16em}
 .fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 .1em}
@@ -424,6 +426,133 @@ const drawPlot=(canvas,figure)=>{
  });ctx.restore();
 };
 
+const superscripts = "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ᐟᵘᵏˣʳᵗ·";
+const superscriptValues = "0123456789−+/ukxrt·";
+const rootIndices = { "√": 2, "∛": 3, "∜": 4 };
+const mathFunctions = new Set(["ln", "log", "sen", "sin", "cos", "tan", "exp"]);
+const escapeMathText = text => text.replace(/[&<>]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[char]);
+
+function tokenizeNotation(text) {
+ // Keep superscripts and radical symbols distinct from identifiers.
+ const symbols = /\d+(?:\.\d+)?|[²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺ᐟᵘᵏˣʳᵗ·]+|[A-Za-zÀ-ÖØ-öø-ÿα-ωΑ-Ω₀-₉ₐ-ₜ]+[′″]*|\s+|./gu;
+ return (text.match(symbols) ?? []).map(raw => {
+  const name = raw.replace(/[′″]+$/, "");
+  if (/^\d/.test(raw)) return { raw, xml: '<mn>'+raw+'</mn>', atom:true };
+  if (raw==="∞") return { raw, xml:"<mi>∞</mi>", atom:true };
+  if (mathFunctions.has(raw)) return { raw, xml:'<mi mathvariant="normal">'+raw+'</mi>', atom:true, function:true };
+  if (/^[A-Za-zα-ωΑ-Ω][A-Za-zα-ωΑ-Ω₀-₉ₐ-ₜ]{0,3}$/.test(name)) {
+   return { raw, xml:'<mi>'+raw+'</mi>', atom:true, identifier:name };
+  }
+  const operator = /^[()+−\-*/÷·=<>≤≥≠,:∞|]$/.test(raw);
+  return { raw, xml:operator ? '<mo>'+escapeMathText(raw)+'</mo>' : '<mtext>'+escapeMathText(raw)+'</mtext>' };
+ });
+}
+
+const mathRow = nodes => '<mrow>'+nodes.map(node=>node.xml).join('')+'</mrow>';
+const mathWrap = xml => '<math xmlns="http://www.w3.org/1998/Math/MathML">'+xml+'</math>';
+const composite = (raw, xml, extra={}) => ({ raw, xml, atom:true, structured:true, ...extra });
+const isSpace = node => node && /^\s+$/.test(node.raw);
+
+function attachPower(tokens, index) {
+ const base = tokens[index-1];
+ const exponent = tokens[index];
+ if (!base?.atom || exponent.raw.startsWith("·") || exponent.raw.endsWith("·") || ![...exponent.raw].every(char=>superscripts.includes(char))) return false;
+ const decoded = [...exponent.raw].map(char=>superscriptValues[superscripts.indexOf(char)]).join('').replace(/(\d)·(?=\d)/g,'$1.');
+ const ratio = decoded.match(/^([−+]?\d+)\/(\d+)$/);
+ const power = ratio
+  ? '<mfrac><mn>'+ratio[1]+'</mn><mn>'+ratio[2]+'</mn></mfrac>'
+  : /^\d+$/.test(decoded) ? '<mn>'+decoded+'</mn>' : '<mrow>'+tokenizeNotation(decoded).map(node=>node.xml).join('')+'</mrow>';
+ // In a product such as ax², the power belongs to x alone.
+ const word = base.identifier;
+ const prefix = word && word.length>1 && base.raw===word ? word.slice(0,-1) : "";
+ const powered = prefix ? '<mi>'+word.slice(-1)+'</mi>' : base.xml;
+ const xml = '<msup>'+powered+power+'</msup>';
+ tokens.splice(index-1,2,composite(base.raw+exponent.raw,prefix ? '<mrow><mi>'+prefix+'</mi>'+xml+'</mrow>' : xml));
+ return true;
+}
+
+function attachRadicals(tokens) {
+ for (let i=tokens.length-2;i>=0;i--) {
+  const symbol = tokens[i].raw;
+  const degree = rootIndices[symbol];
+  if (!degree) continue;
+  const start = isSpace(tokens[i+1]) ? i+2 : i+1;
+  const radicand = tokens[start];
+  if (!radicand?.atom) continue;
+  const row = radicand.interior ?? '<mrow>'+radicand.xml+'</mrow>';
+  const xml = degree===2 ? '<msqrt>'+row+'</msqrt>' : '<mroot>'+row+'<mn>'+degree+'</mn></mroot>';
+  tokens.splice(i,start-i+1,composite(symbol+radicand.raw,xml));
+ }
+}
+
+function attachFractions(tokens) {
+ for (let i=1;i<tokens.length-1;i++) {
+  if (tokens[i].raw!=="/" && tokens[i].raw!=="÷") continue;
+  const left = isSpace(tokens[i-1]) ? i-2 : i-1;
+  const right = isSpace(tokens[i+1]) ? i+2 : i+1;
+  const sign = /^[−+-]$/.test(tokens[right]?.raw ?? "") ? 1 : 0;
+  if (!tokens[left]?.atom || !tokens[right+sign]?.atom) continue;
+  let start=left, end=right+sign;
+  while (tokens[start-1]?.atom) start--;
+  while (tokens[end+1]?.atom) end++;
+  const numerator=tokens.slice(start,left+1), denominator=tokens.slice(right,end+1);
+  const unwrap=side=>side.length===1 && side[0].interior ? side[0].interior : mathRow(side);
+  const xml='<mfrac>'+unwrap(numerator)+unwrap(denominator)+'</mfrac>';
+  tokens.splice(start,end-start+1,composite(tokens.slice(start,end+1).map(node=>node.raw).join(''),xml));
+  i=start;
+ }
+}
+
+function structureNotation(tokens) {
+ for (let i=0;i<tokens.length;i++) {
+  if (tokens[i].raw!=="(") continue;
+  let depth=1, end=i+1;
+  for (;end<tokens.length;end++) {
+   if (tokens[end].raw==="(") depth++;
+   if (tokens[end].raw===")" && --depth===0) break;
+  }
+  if (end===tokens.length) continue;
+  const interior=tokens.slice(i+1,end);
+  structureNotation(interior);
+  const canGroup=interior.every(node=>node.atom || /^[()\s+−*/÷·=<>≤≥≠,:∞|²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺ᐟᵘᵏˣʳᵗ]+$/.test(node.raw));
+  if (!canGroup || !interior.length) continue;
+  const group=composite(tokens.slice(i,end+1).map(node=>node.raw).join(''),mathRow([tokens[i],...interior,tokens[end]]),{interior:mathRow(interior), structured:interior.some(node=>node.structured)});
+  tokens.splice(i,end-i+1,group);
+ }
+ for (let i=1;i<tokens.length;i++) if (attachPower(tokens,i)) i--;
+ for (let i=1;i<tokens.length;i++) {
+  if (!tokens[i-1].function || !tokens[i].interior) continue;
+  const pair=tokens.slice(i-1,i+1);
+  tokens.splice(i-1,2,composite(pair.map(node=>node.raw).join(''),mathRow(pair),{structured:pair[1].structured}));
+  i--;
+ }
+ attachRadicals(tokens);
+ attachFractions(tokens);
+ return tokens;
+}
+
+function formatNotation(text) {
+ if (!/[√∛∜/÷²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺ᐟᵘᵏˣʳᵗ]/.test(text)) return null;
+ const tokens=structureNotation(tokenizeNotation(text));
+ if (!tokens.some(node=>node.structured)) return null;
+ return tokens.map(node=>node.structured ? mathWrap(node.xml) : escapeMathText(node.raw)).join('');
+}
+
+function typeset(container) {
+ const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT);
+ const changes=[];
+ while (walker.nextNode()) {
+  const node=walker.currentNode;
+  const html=formatNotation(node.textContent);
+  if (html!==null) changes.push([node,html]);
+ }
+ for (const [node,html] of changes) {
+  const template=document.createElement("template");
+  template.innerHTML=html;
+  node.replaceWith(template.content);
+ }
+}
+
 const el=id=>document.getElementById(id);
 const canonical=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const progressKey="cdmv-taller20-v1";
@@ -502,6 +631,7 @@ function render(){
   el("answer-legend").textContent="Escribe tu respuesta";
   el("input").append(make("input","",{type:"text",name:"answer","aria-label":"Respuesta numérica",autocomplete:"off",placeholder:"Ej. −2,5 o −5/2",spellcheck:"false"}));
  }
+ for (const id of ["question","hint","steps","caption","legend","input"]) typeset(el(id));
  renderNavigation();
 }
 function parse(raw){
