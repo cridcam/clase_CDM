@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller de cálculo diferencial multivariado</title>
+<style>
+:root{color-scheme:light;--paper:#f6f8f3;--white:#fff;--ink:#1f342c;--muted:#465b52;--line:#c9d6cd;--green:#145d4f;--pale:#e1eee7;--gold:#9a472b;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+header{background:#18392f;color:#f6faf6;border-bottom:4px solid #8fb4a2}
+.top,main{max-width:1320px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:64px;gap:12px}
+.brand{font-weight:700}.overall{color:#dae8e0;font-size:.92rem;white-space:nowrap}
+.intro{padding:clamp(21px,4vw,45px) 0 23px;max-width:780px}
+h1,h2,h3,h4,p{margin-top:0}
+h1,h2,h3{line-height:1.2}
+h1{font:700 clamp(2rem,5vw,3.2rem)/1.03 Georgia,serif;margin-bottom:13px;letter-spacing:-.035em}
+.intro p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:minmax(218px,285px) minmax(0,1fr);gap:clamp(14px,3vw,34px);align-items:start;padding-bottom:46px}
+aside{position:sticky;top:12px;background:#eef3ee;border:1px solid var(--line);border-radius:12px;padding:15px}
+aside h2{font-size:1.04rem;margin:0 0 9px}
+aside input{width:100%;margin-bottom:10px;font-size:.9rem}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #a04424;outline-offset:3px}
+button:disabled{cursor:default;opacity:.48}
+input[type=text]{border:1px solid #859a8e;border-radius:6px;padding:9px 10px;background:white;color:var(--ink)}
+nav{max-height:65vh;overflow:auto;padding:2px 5px 3px 2px;margin:0 -5px 0 -2px}
+.chapter{display:grid;grid-template-columns:25px 1fr auto;gap:7px;align-items:baseline;width:100%;text-align:left;padding:7px 6px;color:var(--ink);background:none;border:1px solid transparent;border-radius:6px;line-height:1.38;font-size:.9rem}
+.chapter:hover,.chapter[aria-current=true]{background:#dceae0;border-color:#b7cbbf}
+.chapter-number,.chapter small{color:#34574b;font-variant-numeric:tabular-nums;font-size:.86rem}.chapter-number{font-weight:800}
+.sheet{padding:clamp(16px,3.5vw,36px);background:var(--white);border:1px solid var(--line);border-radius:12px;min-width:0}
+.scope-row,.exercise-head,.pagination{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.scope-row{color:var(--green);font-weight:700;font-size:.9rem}
+#title{font:700 clamp(1.5rem,3vw,2.25rem)/1.1 Georgia,serif;letter-spacing:-.028em;margin:.55rem 0 1.2rem}
+.tabs,.numbers,.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{margin-bottom:10px}
+.tab,.number,.button{background:#fff;border:1px solid #a3b6ab;color:var(--ink);border-radius:7px;padding:6px 11px;font-size:.9rem}
+.tab:hover,.number:hover,.button:not(:disabled):hover{background:var(--pale)}
+.tab[aria-pressed=true],.number[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.numbers .number{min-width:40px;font-variant-numeric:tabular-nums}.number.complete::after{content:" ✓"}
+.exercise{margin-top:20px;border-top:1px solid var(--line);padding-top:22px}
+.exercise-head{margin-bottom:10px}h3{margin:0;font-size:1.13rem}#level-label{font-size:.9rem;color:var(--gold);font-weight:700}
+#question{font-size:1.1rem;margin-bottom:19px}
+.math{font-family:Georgia,serif;font-size:1.12em}
+.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.09;padding:0 .16em}
+.fraction>span:first-child{border-bottom:1px solid currentColor;padding:0 .1em}
+fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}legend{font-weight:650;margin-bottom:6px;color:var(--muted)}
+#input input[type=text]{width:min(260px,100%)}.option{display:flex;align-items:center;gap:8px;padding:.35rem .5rem}.option input{accent-color:var(--green)}
+.primary{background:var(--green);color:white;border-color:var(--green);font-weight:700}
+.primary:not(:disabled):hover{background:#194438;color:white}
+.message,.hint{border-left:3px solid var(--gold);background:#fff3ec;padding:8px 12px;margin:.8em 0;border-radius:4px}
+.hint,.good{background:var(--pale);border-color:var(--green)}
+details{margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:9px 13px}
+summary{cursor:pointer;font-weight:750;color:var(--green)}
+#steps{padding-left:1.45em;margin-top:16px}
+#steps li{margin-bottom:.8em}#steps h4{margin-bottom:2px}#steps p{margin-bottom:0}
+figure{margin:1rem 0 0}canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+figcaption{color:var(--muted);margin:.55em 0;font-size:.9em}
+#legend{list-style:none;display:flex;gap:8px 14px;flex-wrap:wrap;padding:0;margin:.55rem 0 0;font-size:.85em}
+#legend li{display:flex;gap:6px;align-items:center}.swatch{width:15px;border-top:3px solid var(--swatch);display:inline-block}
+.swatch.dashed{border-top-style:dashed}.swatch.open{width:9px;height:9px;border:2px solid var(--swatch);border-radius:50%}
+#rotate{display:flex;gap:8px;margin-top:.6em}.pagination{margin-top:24px;align-items:center}
+[hidden]{display:none!important}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{position:static}nav{max-height:156px}.intro{padding-top:24px}}
+@media(max-width:420px){.top{align-items:flex-start;flex-direction:column;justify-content:center;padding-block:6px}.overall{font-size:.85rem}.tab,.button{padding-inline:8px}.sheet{padding:14px}}
+</style></head>
+<body><header><div class="top"><span class="brand">Taller de cálculo</span><span class="overall" id="counter"></span></div></header>
+<main><section class="intro"><h1>Cálculo diferencial multivariado</h1><p>Elige un capítulo y un nivel. Resuelve el ejercicio y consulta la explicación y la gráfica cuando las necesites. El avance se guarda en este navegador.</p></section>
+<div class="layout"><aside><h2>Capítulos</h2><input id="search" type="text" placeholder="Número o tema" aria-label="Buscar capítulo"><nav id="chapters" aria-label="Capítulos"></nav><p id="no-results" hidden>Sin coincidencias.</p></aside>
+<section class="sheet" aria-labelledby="title"><div class="scope-row"><span id="scope"></span><span id="chapter-progress" aria-label="Ejercicios resueltos del capítulo"></span></div>
+<h2 id="title"></h2><div class="tabs" id="tiers" aria-label="Nivel de complejidad" role="group"></div><div class="numbers" id="numbers" aria-label="Ejercicio del nivel" role="group"></div>
+<article class="exercise"><div class="exercise-head"><h3 id="exercise-title" tabindex="-1"></h3><span id="level-label"></span></div><p id="question"></p>
+<form id="form"><fieldset><legend id="answer-legend"></legend><div id="input"></div></fieldset><div class="actions"><button class="button primary" type="submit">Comprobar</button><button class="button" id="hint-button" type="button" aria-controls="hint" aria-expanded="false">Ver pista</button></div></form>
+<div id="message" role="status" hidden></div><div class="hint" id="hint" hidden></div>
+<details id="solution"><summary>Ver solución paso a paso y gráfica</summary><ol id="steps"></ol><figure>
+<canvas id="plot" width="800" height="370" role="img"></canvas><figcaption id="caption"></figcaption><ul id="legend"></ul>
+<div id="rotate" hidden><button class="button" type="button" id="rotate-left">Girar a la izquierda</button><button class="button" type="button" id="rotate-right">Girar a la derecha</button></div>
+</figure></details>
+<div class="pagination"><button class="button" id="prev" type="button">Ejercicio anterior</button><button class="button" id="next" type="button">Siguiente ejercicio</button></div>
+</article></section></div></main>
+<script>
+const titles=["Dominio de funciones de una variable", "Restricciones e intervalos en una variable", "Límites unilaterales e indeterminaciones", "Límites indeterminados por factorización", "Límites indeterminados con radicales y fracciones", "Límites al infinito", "Continuidad en un punto", "Continuidad de funciones por tramos", "La derivada y sus reglas algebraicas", "Derivadas algebraicas con potencias y raíces", "Aplicaciones de derivadas algebraicas", "Reglas del producto y del cociente", "Aplicaciones del producto y del cociente", "Regla de la cadena", "Aplicaciones de regla de la cadena", "Derivadas exponenciales", "Aplicaciones de derivadas exponenciales", "Derivadas logarítmicas", "Aplicaciones de derivadas logarítmicas", "Derivadas trigonométricas", "Ecuación de la recta tangente", "Derivación implícita", "Crecimiento y decrecimiento", "Máximos y mínimos absolutos", "Concavidad, convexidad e inflexión", "Optimización de una variable", "Optimización con restricciones de producción", "Dominio de funciones de varias variables", "Regiones factibles y fronteras del dominio", "Curvas de nivel", "Curvas de nivel e isocuantas", "Derivadas parciales y sus aplicaciones", "Derivación parcial implícita", "Taylor en dos variables", "Extremos en dos variables"];
+"use strict";
+const tiers=["Fundamental","Intermedio","Avanzado","Reto"];
+const fmt=n=>Number.isInteger(n)?String(n):String(+n.toFixed(5));
+const math=(s)=>'<span class="math">'+s+'</span>';
+const frac=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
+const minus=n=>n<0?" + "+Math.abs(n):" − "+n;
+const term=(x,n)=>"("+x+minus(+fmt(n))+")";
+const curve=(f,a,b,label="",style={})=>({points:Array.from({length:141},(_,i)=>{const x=a+(b-a)*i/140;return [x,f(x)]}),label,...style});
+const dots=(points,label="",open=false)=>({points,label,marks:true,open});
+const segment=(x0,y0,x1,y1,label="",dash=false)=>({points:[[x0,y0],[x1,y1]],label,dash});
+const param=(f,a,b,label="",style={})=>({points:Array.from({length:141},(_,i)=>f(a+(b-a)*i/140)),label,...style});
+const polygon=(points,label="Región admisible")=>({points,label,fill:true});
+const graph=(caption,series,x="x",y="y",bounds)=>({caption,series,x,y,bounds});
+const model=(f,a,b,caption,pts=[],extra=[],x="x",y="f(x)",bounds)=>graph(caption,[curve(f,a,b,"Función"),...extra,...(pts.length?[dots(pts,"Puntos destacados")]:[])],x,y,bounds);
+const surface=(f,a,b,c,d,label)=>({f,a,b,c,d,label});
+const circle=(a,b,r,label="",dash=false)=>param(t=>[a+r*Math.cos(t),b+r*Math.sin(t)],0,2*Math.PI,label,{dash});
+const plot3=(caption,meshes,paths=[],x="x",y="y",z="z")=>({caption,meshes,paths,x,y,z});
+const step=(title,body)=>[title,body];
+const exercise=(question,answer,steps,figure, hint=steps[0][1])=>({question,answer,steps,figure,hint});
+const numeric=(question,answer,steps,figure,hint)=>exercise(question,answer,steps,figure,hint);
+const choice=(question,answer,decoys,steps,figure,hint)=>({...exercise(question,answer,steps,figure,hint),choices:[answer,...decoys]});
+const expl=(model,operation,check)=>[step("Planteamiento",model),step("Desarrollo",operation),step("Resultado e interpretación",check)];
+const input=(i)=>({a:2+i,b:3+(i*2)%5,c:1+i,i});
+const boundary=(c,a,b)=>segment(c,a,c,b,"Frontera excluida",true);
+const limitPlot=(f,c,l,r,caption,left=true,right=true,openY=null,filledY=null)=>{
+ const parts=[];
+ if(left) parts.push(curve(f,c-l,c-.035,"Rama izquierda"));
+ if(right) parts.push(curve(f,c+.035,c+r,"Rama derecha"));
+ if(openY!==null) parts.push(dots([[c,openY]],"Límite o extremo abierto",true));
+ if(filledY!==null) parts.push(dots([[c,filledY]],"Valor asignado"));
+ return graph(caption,parts,"x","f(x)");
+};
+const bank=[];
+const add=(...families)=>bank.push(families);
+
+add(
+ ({a})=>numeric('¿Cuál es la menor entrada de '+math('f(x)=√(x−'+a+')')+'?',a,expl('La raíz cuadrada pide x−'+a+' ≥ 0.','Suma '+a+' a ambos lados: x ≥ '+a+'.','El extremo se incluye porque √0=0.'),model(x=>Math.sqrt(x-a),a,a+6,"La raíz comienza en un punto incluido.",[[a,0]])),
+ ({a,b})=>numeric('Para '+math('f(x)='+frac(1,'√('+b+'−x)'))+', ¿cuál es el supremo del dominio?',b,expl('La raíz exige '+b+'−x ≥ 0 y el denominador debe ser distinto de cero.','Las dos condiciones juntas piden '+b+'−x > 0, de modo que x < '+b+'.','El dominio es (−∞,'+b+'). El supremo no pertenece.'),model(x=>1/Math.sqrt(b-x),b-5,b-.16,"La rama se acerca al extremo excluido.",[],[boundary(b,0,3)])),
+ ({a,b})=>numeric('En '+math('f(x)=√(x−'+a+') ÷ (x−'+(a+b)+')')+', ¿qué entrada se excluye dentro del intervalo permitido por la raíz?',a+b,expl('Primero exige x ≥ '+a+'.','El denominador se anula en x='+ (a+b)+'. Ese agujero está dentro del intervalo permitido por la raíz.','El dominio es ['+a+','+(a+b)+') ∪ ('+(a+b)+',∞).'),graph("El extremo izquierdo se incluye y la línea discontinua excluye el cero del denominador.",[curve(x=>Math.sqrt(x-a)/(x-a-b),a,a+b-.45,"Primera rama"),curve(x=>Math.sqrt(x-a)/(x-a-b),a+b+.45,a+b+4,"Segunda rama"),dots([[a,0]],"Inicio del dominio"),boundary(a+b,-5,5)])),
+ ({a,b})=>numeric('Si '+math('f(x)=√(ln(x−'+a+'))')+' y además x ≤ '+(a+b)+', ¿cuántas entradas enteras se admiten?',b,expl('El argumento interior del logaritmo exige x>'+a+'.','Para la raíz, ln(x−'+a+') ≥ 0 equivale a x−'+a+' ≥ 1. Al intersectar con la restricción, '+(a+1)+' ≤ x ≤ '+(a+b)+'.','Hay '+b+' enteros consecutivos. Se incluyen ambos extremos.'),model(x=>Math.sqrt(Math.log(x-a)),a+1,a+b,"Los puntos destacados son las entradas enteras admitidas.",Array.from({length:b},(_,i)=>[a+1+i,Math.sqrt(Math.log(i+1))])))
+);
+add(
+ ({a,b})=>numeric('¿Cuántos enteros contiene el intervalo abierto ('+a+','+(a+b)+')?',b-1,expl('Los extremos quedan fuera.','El primer entero es '+(a+1)+' y el último '+(a+b-1)+'.','La cuenta es último menos primero más uno: '+(b-1)+'.'),graph("Recta numérica con extremos abiertos.",[segment(a,0,a+b,0,"Intervalo"),dots([[a,0],[a+b,0]],"Extremos abiertos",true),dots(Array.from({length:b-1},(_,i)=>[a+1+i,0]),"Enteros")],"x","",[a-1,a+b+1,-1,1])),
+ ({a,b})=>numeric('¿Cuál es el extremo superior de las soluciones de '+math('|x−'+a+'|≤'+b)+'?',a+b,expl('El valor absoluto mide la distancia de x a '+a+'.','Escribe −'+b+' ≤ x−'+a+' ≤ '+b+' y suma '+a+'.','El intervalo es ['+(a-b)+','+(a+b)+']. El extremo superior se incluye.'),model(x=>Math.abs(x-a),a-b-2,a+b+2,"Las intersecciones con la horizontal dan los extremos.",[[a-b,b],[a+b,b]],[segment(a-b-2,b,a+b+2,b,"Distancia permitida",true)])),
+ ({a,b})=>numeric('Resuelve '+math('|2x−'+2*a+'|<'+2*b)+' con x ≥ '+a+'. ¿Cuántas soluciones enteras hay?',b,expl('Divide por 2: |x−'+a+'|<'+b+'.','El intervalo abierto es ('+(a-b)+','+(a+b)+'). Su intersección con x≥'+a+' es ['+a+','+(a+b)+').','Cuenta desde '+a+' hasta '+(a+b-1)+': '+b+' enteros.'),model(x=>Math.abs(2*x-2*a),a-b-1,a+b+1,"El límite horizontal excluye los extremos; la cota inferior recorta el lado izquierdo.",[[a,0]],[segment(a-b,2*b,a+b,2*b,"Cota estricta",true),boundary(a,0,2*b)])),
+ ({a,b})=>numeric('Una empresa acepta precios p con '+math('|p−'+(4*a)+'|>'+b)+' y '+math((4*a-b-3)+'≤p≤'+(4*a+b+4))+'. ¿Cuántos precios enteros admite?',7,expl('La desigualdad estricta separa dos ramas: p<'+(4*a-b)+' o p>'+(4*a+b)+'.','Dentro de la banda dada quedan tres enteros a la izquierda y cuatro a la derecha. Los puntos de igualdad se excluyen.','Hay 3+4=7 precios enteros.'),model(x=>Math.abs(x-4*a),4*a-b-3,4*a+b+4,"Solo se aceptan los tramos por encima de la línea de tolerancia.",[],[segment(4*a-b-3,b,4*a+b+4,b,"Tolerancia",true)]))
+);
+add(
+ ({a,b})=>numeric('Para x<'+a+' se usa f(x)=x+'+b+' y para x≥'+a+' se usa f(x)=x. Calcula el límite izquierdo en x='+a+'.',a+b,expl('En el límite izquierdo x permanece debajo de '+a+'.','Usa solo la rama x+'+b+' y sustituye el punto de llegada.','La altura límite es '+(a+b)+', aunque el otro tramo tenga otro valor.'),graph("El círculo abierto marca la altura de la rama izquierda.",[curve(x=>x+b,a-3,a,"Izquierda"),curve(x=>x,a,a+3,"Derecha"),dots([[a,a+b]],"Extremo abierto",true),dots([[a,a]],"Valor de la función")])),
+ ({a,b})=>numeric('Una tarifa vale 2x antes de '+a+' y 2x+'+b+' desde '+a+'. ¿Cuánto mide el salto hacia arriba?',b,expl('Calcula por separado los dos límites laterales.','El izquierdo es '+2*a+' y el derecho '+(2*a+b)+'.','La diferencia derecho menos izquierdo es '+b+'. El límite bilateral no existe.'),graph("Las ramas llegan a alturas distintas.",[curve(x=>2*x,a-3,a,"Antes"),curve(x=>2*x+b,a,a+3,"Desde el umbral"),dots([[a,2*a]],"Extremo abierto",true),dots([[a,2*a+b]],"Valor vigente")])),
+ ({a,b})=>numeric('La función coincide con 3x+'+b+' salvo en x='+a+', donde vale 0. Calcula el límite bilateral.',3*a+b,expl('El valor aislado no interviene al aproximarse.','Por ambos lados se usa la recta 3x+'+b+'.','El límite es '+(3*a+b)+'. El desacuerdo con f('+a+')=0 es un hueco que se puede corregir.'),limitPlot(x=>3*x+b,a,3,3,"La recta apunta a un hueco por encima del valor asignado.",true,true,3*a+b,0)),
+ ({a,b})=>numeric('La función vale 2x+'+b+' si x<'+a+' y kx−'+b+' si x≥'+a+'. Encuentra k para que exista el límite bilateral.',2+2*b/a,expl('Se requiere que coincidan las alturas laterales.','Iguala '+(2*a+b)+'=k·'+a+'−'+b+'. De ahí '+a+'k='+(2*a+2*b)+'.','k='+frac(2*a+2*b,a)+'. Con ese valor la rama derecha también da la altura común.'),graph("Con el valor encontrado de k, las dos ramas se unen.",[curve(x=>2*x+b,a-2,a,"Izquierda"),curve(x=>(2+2*b/a)*x-b,a,a+2,"Derecha"),dots([[a,2*a+b]],"Unión")]))
+);
+add(
+ ({a})=>numeric('Calcula '+math('lim cuando x→'+a+' de '+frac('x²−'+a*a,'x−'+a))+'.',2*a,expl('La sustitución directa da '+frac(0,0)+'.','Factoriza la diferencia de cuadrados y cancela x−'+a+' solo para x distinto de '+a+'.','Queda x+'+a+' y el límite es '+2*a+'.'),limitPlot(x=>x+a,a,3,3,"La simplificación revela la recta y su hueco.",true,true,2*a)),
+ ({a,b})=>numeric('Calcula '+math('lim cuando x→'+a+' de '+frac(term("x",a)+term("x",-b),term("x",a)))+'.',a+b,expl('El factor común es x−'+a+'.','Cancélalo fuera del punto y evalúa x+'+b+'.','La altura del hueco es '+(a+b)+'.'),limitPlot(x=>x+b,a,3,3,"La recta reducida conserva un punto excluido.",true,true,a+b)),
+ ({a})=>numeric('Calcula '+math('lim cuando x→'+a+' de '+frac('x³−'+a**3,'x−'+a))+'.',3*a*a,expl('Usa x³−a³=(x−a)(x²+ax+a²).','Para x≠'+a+' se cancela el factor lineal. La parte restante es un polinomio continuo.','Al sustituir, cada término vale '+a*a+'. El límite es '+3*a*a+'.'),limitPlot(x=>x*x+a*x+a*a,a,2.5,2.5,"La parábola reducida tiene un hueco en el punto de evaluación.",true,true,3*a*a)),
+ ({a,b})=>numeric('Encuentra k para que '+math('lim cuando x→'+a+' de '+frac('x²+kx−'+a*(a+b),'x−'+a))+' sea finito.',b,expl('El denominador llega a cero. Si el numerador no se anula, el cociente no tiene límite bilateral finito.','Impón '+a*a+'+'+a+'k−'+a*(a+b)+'=0. Despeja k='+b+'.','Con k='+b+', el numerador factoriza como '+term("x",a)+term("x",-(a+b))+'. El límite es '+(2*a+b)+'.'),limitPlot(x=>x+a+b,a,3,3,"El valor de k convierte una asíntota potencial en un hueco removible.",true,true,2*a+b))
+);
+add(
+ ({a})=>numeric('Calcula '+math('lim cuando x→0 de '+frac('√(x+'+a*a+')−'+a,'x'))+'.',1/(2*a),expl('La diferencia de raíces da '+frac(0,0)+'.','Multiplica por el conjugado y cancela x. Queda '+frac(1,'√(x+'+a*a+')+'+a)+'.','Al acercarte a cero, el denominador tiende a '+2*a+'.'),limitPlot(x=>1/(Math.sqrt(x+a*a)+a),0,2,3,"La expresión racionalizada se acerca a la altura indicada.",true,true,1/(2*a))),
+ ({a})=>numeric('Calcula '+math('lim cuando x→'+a+' de '+frac(frac(1,'x')+'−'+frac(1,a),'x−'+a))+'.',-1/(a*a),expl('Combina las fracciones del numerador.','El numerador queda '+frac(a+'−x',a+'x')+'. Al dividir por x−'+a+' se obtiene −'+frac(1,a+'x')+'.','El límite es −'+frac(1,a*a)+'.'),limitPlot(x=>-1/(a*x),a,a*.55,3,"Se observa el hueco de la expresión original.",true,true,-1/(a*a))),
+ ({a,b})=>numeric('Calcula '+math('lim cuando x→0 de '+frac('√('+a*a+'+'+b+'x)−'+a,'x'))+'.',b/(2*a),expl('Multiplica por √('+a*a+'+'+b+'x)+'+a+' arriba y abajo.','La diferencia de cuadrados deja '+b+'x. Al cancelar x queda una razón continua cerca de cero.','El límite es '+frac(b,2*a)+'.'),limitPlot(x=>b/(Math.sqrt(a*a+b*x)+a),0,a*a/(2*b),3,"El coeficiente del radicando modifica la altura límite.",true,true,b/(2*a))),
+ ({a,b})=>numeric('Sea C(q)=100+'+b+'√(q+'+a*a+'). Calcula el límite de '+math(frac('C(q)−C(0)','q'))+' cuando q→0 por la derecha.',b/(2*a),expl('Resta C(0)=100+'+a*b+' y factoriza '+b+'.','Racionaliza la diferencia. Para q>0 queda '+frac(b,'√(q+'+a*a+')+'+a)+'.','En el límite se obtiene '+frac(b,2*a)+' pesos por unidad.'),limitPlot(x=>b/(Math.sqrt(a*a+x)+a),0,1,5,"Costo adicional por unidad al iniciar producción.",false,true,b/(2*a)))
+);
+add(
+ ({a,b})=>numeric('Calcula el límite al infinito de '+math(frac(a+'x²+1',b+'x²+2'))+'.',a/b,expl('Los dos polinomios tienen el mismo grado.','Divide numerador y denominador entre x². Los términos con '+frac(1,'x²')+' tienden a cero.','Queda '+frac(a,b)+', la altura de la asíntota horizontal.'),model(x=>(a*x*x+1)/(b*x*x+2),0,10,"La función se acerca a la línea horizontal.",[],[segment(0,a/b,10,a/b,"Asíntota",true)])),
+ ({a,b})=>numeric('Si C(q)='+100*a+'+'+b+'q, ¿a cuánto tiende el costo medio cuando q→∞?',b,expl('El costo medio es C(q)/q para q>0.','Separa el costo fijo por unidad '+frac(100*a,'q')+' y el costo variable '+b+'.','La primera parte desaparece en el límite y quedan '+b+' pesos por unidad.'),model(q=>100*a/q+b,5,170,"El costo fijo se reparte entre más unidades.",[],[segment(5,b,170,b,"Límite",true)],"q","Costo medio")),
+ ({a})=>numeric('Calcula '+math('lim cuando x→−∞ de '+frac('√('+a*a+'x²+1)','x'))+'.',-a,expl('Extrae |x| de la raíz, pues √(x²)=|x|.','Para x<0, |x|/x=−1. El factor restante tiende a √'+a*a+'.','El límite vale −'+a+'.'),model(x=>Math.sqrt(a*a*x*x+1)/x,-14,-.4,"La rama izquierda se aproxima a una altura negativa.",[],[segment(-14,-a,-.4,-a,"Asíntota",true)])),
+ ({a,b})=>numeric('Para A(q)='+b+'+'+100*a+'/q con q>0, ¿cuál es el menor q entero para que A(q)−'+b+' sea estrictamente menor que 2?',50*a+1,expl('La distancia a la asíntota es '+frac(100*a,'q')+'.','Como q>0, la desigualdad es q>'+50*a+'. El umbral mismo da exactamente 2.','El primer entero que satisface la condición es '+(50*a+1)+'.'),model(x=>b+100*a/x,10,95*a,"El criterio pide quedar estrictamente debajo de la línea de tolerancia.",[[50*a,b+2]],[segment(10,b+2,95*a,b+2,"Tolerancia",true),segment(10,b,95*a,b,"Asíntota",true)],"q","Costo medio"))
+);
+const N=(q,v,s,g)=>numeric(q,v,expl(...s.split("|")),g);
+const Q=(q,v,opts,s,g)=>choice(q,v,opts,expl(...s.split("|")),g);
+const curveAt=(f,c,cap,extras=[],lo=c-3,hi=c+3)=>model(f,lo,hi,cap,[[c,f(c)]],extras);
+const tang=(f,c,m,cap,lo=c-3,hi=c+3)=>curveAt(f,c,cap,[curve(x=>f(c)+m*(x-c),lo,hi,"Tangente",{dash:true})],lo,hi);
+const two=(f,g,c,cap,left=c-3,right=c+3)=>graph(cap,[curve(f,left,c,"Rama izquierda"),curve(g,c,right,"Rama derecha"),dots([[c,f(c)]],"Punto abierto",true),dots([[c,g(c)]],"Valor de la función")]);
+const lineplot=(f,c,d,cap)=>model(f,c,d,cap);
+add(
+ ({a,b})=>N('¿Qué valor debe tomar f('+a+') para completar continuamente la recta f(x)='+b+'x+1?',a*b+1,'El valor del punto debe coincidir con su límite.|Sustituye x='+a+' en la recta continua.|Asigna f('+a+')='+(a*b+1)+'.',curveAt(x=>b*x+1,a,"El punto destacado completa la recta.")),
+ ({a})=>N('Completa de forma continua '+math(frac('x²−'+a*a,'x−'+a))+' en x='+a+'. ¿Qué valor asignas?',2*a,'Cancela x−'+a+' en el cociente original fuera del punto.|El límite de x+'+a+' en x='+a+' es '+2*a+'.|Asigna la altura límite para cerrar el hueco.',limitPlot(x=>x+a,a,3,3,"El círculo hueco indica la altura que se debe asignar.",true,true,2*a)),
+ ({a,b})=>N('La recta f(x)='+b+'x−1 tiene una excepción en x='+a+', donde f(x)=k². ¿Cuál es el k positivo que hace continua la función?',Math.sqrt(a*b-1),'Haz coincidir k² con el límite de la recta.|La igualdad es k²='+(a*b-1)+'. Toma la raíz positiva solicitada.|k=√'+(a*b-1)+' ≈ '+fmt(Math.sqrt(a*b-1))+'.',curveAt(x=>b*x-1,a,"La altura del punto debe coincidir con la recta.")),
+ ({a,b})=>N('Busca k para que f(x)=kx+'+b+' cuando x<'+a+' y f(x)=x² cuando x≥'+a+' sea continua.',(a*a-b)/a,'La segunda rama define f('+a+').|La altura de la primera rama debe satisfacer '+a+'k+'+b+'='+a*a+'.|k='+frac(a*a-b,a)+'. Se reúnen valor asignado y ambos límites.',two(x=>(a*a-b)/a*x+b,x=>x*x,a,"Las dos expresiones coinciden en el umbral."))
+);
+add(
+ ({a,b})=>N('Una tarifa es '+b+'x para x≤'+a+' y 2x+k después. Calcula k para continuidad.',a*(b-2),'La primera rama fija el valor en el umbral.|Iguala '+a*b+'='+2*a+'+k.|k='+a*(b-2)+'. El cambio de pendiente no impide continuidad.',two(x=>b*x,x=>2*x+a*(b-2),a,"Las dos ramas llegan a la tarifa que corresponde al umbral.")),
+ ({a,b})=>N('Un plan cobra '+b+' por unidad hasta '+a+' y '+(b+2)+' por cada unidad adicional. Si el cambio de tarifa es continuo, calcula el costo de '+(a+3)+' unidades.',a*b+3*(b+2),'Acumula primero el costo del tramo inicial: '+a*b+'.|En el tramo siguiente se cobran tres unidades a '+(b+2)+' cada una.|El total es '+(a*b+3*(b+2))+'.',two(x=>b*x,x=>a*b+(b+2)*(x-a),a,"El quiebre representa el cambio de tarifa marginal.",0,a+4)),
+ ({a,b})=>{const c=a+2,m=b/2,k=2*a-m*a;return N('La función vale 2x antes de '+a+', mx+k entre '+a+' y '+c+', y vale '+(2*a+b)+' después de '+c+'. Si es continua, calcula m.',m,'Iguala las alturas en las dos fronteras: '+a+'m+k='+2*a+' y '+c+'m+k='+(2*a+b)+'.|Resta las dos ecuaciones. La diferencia horizontal es 2 y la vertical '+b+'.|La pendiente del tramo central es '+frac(b,2)+'.',graph("Las tres ramas se unen, con dos cambios de pendiente.",[curve(x=>2*x,0,a,"Primera"),curve(x=>m*x+k,a,c,"Central"),curve(()=>2*a+b,c,c+3,"Última"),dots([[a,2*a],[c,2*a+b]],"Uniones")]))},
+ ({a,b})=>{const c=a+b,m=(c*c-a)/(c-a);return N('Una tarifa continua vale x hasta '+a+', un tramo lineal hasta '+c+' y x² desde '+c+'. Calcula la pendiente intermedia.',m,'En el primer umbral la altura es '+a+'. En el segundo es '+c*c+'.|Una recta continua conecta esos puntos. Divide el cambio de altura entre '+b+'.|La pendiente es '+frac(c*c-a,b)+'. El intercepto se obtendría con '+a+'−m·'+a+'.',graph("La recta del medio se obtiene a partir de ambas uniones.",[curve(x=>x,0,a,"Inicial"),segment(a,a,c,c*c,"Tramo lineal"),curve(x=>x*x,c,c+2,"Final"),dots([[a,a],[c,c*c]],"Uniones")]))}
+);
+add(
+ ({a})=>N('Calcula la derivada de x² en x='+a+' usando el cociente incremental.',2*a,'Escribe [(a+h)²−a²]/h con a='+a+'.|Expande, resta y cancela h para obtener '+2*a+'+h.|El límite es '+2*a+'.',tang(x=>x*x,a,2*a,"La tangente tiene la pendiente del límite de las secantes.")),
+ ({a,b})=>N('Calcula f′('+a+') si f(x)='+b+'x³−2x+1.',3*b*a*a-2,'Deriva cada término por separado.|f′(x)='+3*b+'x²−2. Sustituye x='+a+'.|La pendiente es '+(3*b*a*a-2)+'.',tang(x=>b*x**3-2*x+1,a,3*b*a*a-2,"Pendiente de la cúbica en el punto de evaluación.")),
+ ({a,b})=>N('Para f(x)='+b+'x², compara la secante de '+a+' a '+(a+2)+' con la tangente en '+a+'. ¿En cuánto excede la secante a la tangente?',2*b,'La secante es [f(a+2)−f(a)]/2. La tangente tiene pendiente 2ba.|Al expandir el cuadrado, la secante vale '+b*(2*a+2)+' y la tangente '+2*b*a+'.|La diferencia de pendientes vale '+2*b+'.',model(x=>b*x*x,a-1,a+3,"La secante une los dos puntos marcados. La recta discontinua es la tangente en el primero.",[[a,b*a*a],[a+2,b*(a+2)**2]],[segment(a,b*a*a,a+2,b*(a+2)**2,"Secante"),curve(x=>b*a*a+2*b*a*(x-a),a-1,a+3,"Tangente",{dash:true})])),
+ ({a,b})=>N('Sea f(x)=x³+kx. ¿Qué k hace que la pendiente en '+a+' sea '+b+'?',b-3*a*a,'Deriva respecto de x dejando fijo k.|f′('+a+')='+3*a*a+'+k='+b+'.|Despeja k='+(b-3*a*a)+'.',tang(x=>x**3+(b-3*a*a)*x,a,b,"La tangente en el punto tiene la pendiente impuesta."))
+);
+add(
+ ({a,b})=>N('Calcula f′('+a+') para f(x)='+b+'√x.',b/(2*Math.sqrt(a)),'Escribe la raíz como potencia de exponente 1/2.|La derivada es b/(2√x). Sustituye '+a+'.|La pendiente es '+fmt(b/(2*Math.sqrt(a)))+'.',tang(x=>b*Math.sqrt(x),a,b/(2*Math.sqrt(a)),"La pendiente disminuye conforme aumenta x.",.2,a+3)),
+ ({a,b})=>N('Calcula f′('+a+') si f(x)='+b+'/x².',-2*b/a**3,'Reescribe como b·x⁻².|Al derivar resulta −2b·x⁻³, para x distinto de cero.|En '+a+' da −'+frac(2*b,a**3)+'.',tang(x=>b/x**2,a,-2*b/a**3,"Tangente de la rama positiva.",.75,a+3)),
+ ({a,b})=>N('Obtén f″('+a+') para f(x)='+b+'√x.',-b/(4*a**1.5),'La primera derivada es (b/2)x⁻¹ᐟ².|Vuelve a derivar para obtener −(b/4)x⁻³ᐟ².|En x='+a+' da '+fmt(-b/(4*a**1.5))+'. La pendiente está disminuyendo.',curveAt(x=>b*Math.sqrt(x),a,"La raíz es cóncava hacia abajo.",[],.3,a+4)),
+ ({a,b})=>N('Para f(x)=x²+k/√x, obtiene k si f′('+a*a+')='+b+'.',2*a**3*(2*a*a-b),'Escribe k/√x como k·x⁻¹ᐟ².|f′(a²)=2a²−k/(2a³). Sustituye a='+a+' y despeja.|k='+2*a**3*(2*a*a-b)+'. Comprueba sustituyendo en la derivada.',tang(x=>x*x+2*a**3*(2*a*a-b)/Math.sqrt(x),a*a,b,"El punto de evaluación pertenece al dominio positivo.",Math.max(.2,a*a-3),a*a+4))
+);
+add(
+ ({a,b})=>N('Si C(q)=100+'+b+'q+q², calcula el costo marginal en q='+a+'.',b+2*a,'El costo marginal es C′(q).|Deriva: C′(q)='+b+'+2q.|La tasa instantánea es '+(b+2*a)+' pesos por unidad.',tang(q=>100+b*q+q*q,a,b+2*a,"La pendiente del costo total es el costo marginal.",0,a+5)),
+ ({a,b})=>N('Con C(q)=100+'+b+'q+q², ¿cuánto cuesta pasar exactamente de '+a+' a '+(a+2)+' unidades?',2*b+4*a+4,'Evalúa C en los dos volúmenes.|El cambio es 2b+(a+2)²−a². Desarrolla el cuadrado.|El costo adicional exacto es '+(2*b+4*a+4)+' pesos.',model(q=>100+b*q+q*q,0,a+5,"La diferencia vertical entre ambos puntos es el costo adicional.",[[a,100+b*a+a*a],[a+2,100+b*(a+2)+(a+2)**2]],[],"q","Costo")),
+ ({a,b})=>N('Con ingreso R(q)='+10*a+'q−q² y costo C(q)=50+'+b+'q, calcula la utilidad marginal en q='+a+'.',8*a-b,'Modela la utilidad como R−C.|U′(q)='+ (10*a-b)+'−2q.|En q='+a+' vale '+(8*a-b)+' pesos por unidad.',tang(q=>(10*a-b)*q-q*q-50,a,8*a-b,"Tangente a la utilidad total.",0,a+5)),
+ ({a,b})=>N('Con C(q)=100+'+b+'q+q², ¿cuánto excede el cambio exacto de '+a+' a '+(a+b)+' unidades a su aproximación marginal?',b*b,'Aproxima con C′(a)·b.|Al expandir C(a+b)−C(a), queda C′(a)·b+b².|El error es '+b*b+' pesos. La tangente subestima por convexidad.',tang(q=>100+b*q+q*q,a,b+2*a,"La separación vertical a la derecha muestra la subestimación.",0,a+b+1))
+);
+add(
+ ({a,b})=>N('Calcula f′(1) para f(x)=(x²+'+a+')(x+'+b+').',2*(1+b)+1+a,'Identifica u=x²+'+a+' y v=x+'+b+'.|Al evaluar u′v+uv′ en 1, obtienes 2·'+(1+b)+'+'+(1+a)+'·1.|La suma es '+(2*(1+b)+1+a)+'.',tang(x=>(x*x+a)*(x+b),1,2*(1+b)+1+a,"La pendiente incluye la variación de los dos factores.")),
+ ({a,b})=>N('Calcula f′(1) para f(x)='+math(frac(a+'x+'+b,'x+1'))+'.',(a-b)/4,'Usa (u′v−uv′)/v².|El numerador se simplifica a '+(a-b)+' y el denominador en 1 es 4.|f′(1)='+frac(a-b,4)+'.',tang(x=>(a*x+b)/(x+1),1,(a-b)/4,"Se muestra la rama que contiene el punto de evaluación.",-.5,4)),
+ ({a,b})=>N('Calcula f″(1) para f(x)='+math(frac('x²+'+a,'x+'+b))+'.',2*(a+b*b)/(1+b)**3,'Divide antes: f(x)=x−b+(a+b²)/(x+b).|Primera derivada 1−(a+b²)/(x+b)². Segunda derivada 2(a+b²)/(x+b)³.|En 1 da '+fmt(2*(a+b*b)/(1+b)**3)+'.',curveAt(x=>(x*x+a)/(x+b),1,"El análisis de segundo orden corresponde a esta rama.",[],.1,5)),
+ ({a,b})=>N('Sea f(x)=(x²+k)/(x+'+b+'). Encuentra k para que la pendiente en x='+a+' sea 0.',a*a+2*a*b,'Aplica el cociente y usa que el denominador no es cero en x='+a+'.|El numerador en el punto es 2a(a+b)−(a²+k).|k=a²+2ab='+(a*a+2*a*b)+'. La tangente es horizontal.',tang(x=>(x*x+a*a+2*a*b)/(x+b),a,0,"La condición impuesta produce un punto estacionario.",0,a+5))
+);
+add(
+ ({a,b})=>N('Con precio p(q)='+20*a+'−'+b+'q, calcula el ingreso marginal en q=2.',20*a-4*b,'El ingreso es R=qp.|R′=p+qp′='+20*a+'−'+2*b+'q.|R′(2)='+(20*a-4*b)+' pesos por unidad.',tang(q=>20*a*q-b*q*q,2,20*a-4*b,"Tangente al ingreso total.",0,Math.max(4,20*a/b))),
+ ({a,b})=>N('Si C(q)='+a*a+'+'+b+'q+q², calcula la derivada del costo medio en q=2.',1-a*a/4,'Divide C entre q: A=a²/q+b+q.|Deriva A′=1−a²/q².|A′(2)='+fmt(1-a*a/4)+'. Su signo indica si el costo medio sube o baja.',tang(q=>a*a/q+b+q,2,1-a*a/4,"Costo medio y su tasa de cambio.",.7,a+5)),
+ ({a,b})=>N('Con C(q)='+a*a+'+'+b+'q+q², ¿en qué volumen positivo coinciden costo medio y marginal?',a,'El costo medio es a²/q+b+q y el marginal b+2q.|Al igualar y multiplicar por q se obtiene q²=a².|El volumen positivo es '+a+'. En ese punto el costo medio es mínimo.',model(q=>a*a/q+b+q,.55,a+6,"El cruce ocurre donde el costo medio alcanza su mínimo.",[[a,b+2*a]],[curve(q=>b+2*q,.55,a+6,"Costo marginal")],"q","Pesos por unidad")),
+ ({a,b})=>N('Para precio p(q)='+20*a+'/(q+'+b+') y costo marginal constante '+a+', calcula la cantidad interior que maximiza utilidad. Redondea a tres decimales.',Math.sqrt(20*b)-b,'Con R=20a·q/(q+b), la regla del cociente da R′=20ab/(q+b)².|Iguala R′ a '+a+'. La raíz positiva de (q+b)²=20b da q=√(20b)−b.|q≈'+fmt(Math.sqrt(20*b)-b)+'. El ingreso marginal decrece, así que la utilidad pasa de crecer a bajar.',tang(q=>20*a*q/(q+b)-a*q,Math.sqrt(20*b)-b,0,"Óptimo donde la utilidad marginal se anula.",0,Math.sqrt(20*b)-b+7))
+);
+add(
+ ({a,b})=>N('Calcula f′(0) si f(x)=('+a+'x+'+b+')³.',3*a*b*b,'Exterior: cubo. Interior: ax+b.|Deriva el cubo y multiplica por a.|f′(0)=3a·b²='+3*a*b*b+'.',tang(x=>(a*x+b)**3,0,3*a*b*b,"Tangente de una potencia compuesta.",-2,2)),
+ ({a,b})=>N('Calcula f′(1) si f(x)=√('+a+'x+'+b+').',a/(2*Math.sqrt(a+b)),'La derivada exterior de √u es 1/(2√u).|Multiplica por u′='+a+' y sustituye x=1.|La pendiente es '+fmt(a/(2*Math.sqrt(a+b)))+'.',tang(x=>Math.sqrt(a*x+b),1,a/(2*Math.sqrt(a+b)),"La tangente usa la tasa del interior.",0,5)),
+ ({a,b})=>N('Para f(x)=('+a+'x²+'+b+')⁴, calcula f″(0).',8*a*b**3,'Primera derivada: 8ax(ax²+b)³.|Aplica producto. El término con factor x se anula en x=0.|Solo queda 8ab³='+8*a*b**3+'.',curveAt(x=>(a*x*x+b)**4,0,"En el vértice, la segunda derivada mide el cambio de pendiente.",[],-1.5,1.5)),
+ ({a,b})=>N('Sea f(x)=[('+a+'x+'+b+')²+1]³. Calcula f′(0).',6*a*b*(b*b+1)**2,'Identifica tres capas: cubo, cuadrado más uno, función lineal.|La cadena da 3(u²+1)²·2u·a, con u=ax+b.|En cero u=b y el resultado es '+6*a*b*(b*b+1)**2+'.',tang(x=>(((a*x+b)**2)+1)**3,0,6*a*b*(b*b+1)**2,"Las tres capas contribuyen a la pendiente.",-1,1))
+);
+add(
+ ({a,b})=>N('Si q(p)=100−'+a+'p y p(t)=20+'+b+'t, calcula dq/dt.',-a*b,'Relaciona tiempo → precio → cantidad.|Multiplica q′(p)=−a por p′(t)=b.|La cantidad disminuye '+a*b+' unidades por unidad de tiempo.',lineplot(t=>100-a*(20+b*t),0,4,"La composición de dos rectas vuelve a ser una recta.")),
+ ({a,b})=>N('Si C(E)=E² y E(q)='+a+'q+'+b+', encuentra el costo marginal respecto a q en q=2.',2*a*(2*a+b),'La variable intermedia es energía.|dC/dq=(2E)·a. En q=2 se obtiene E='+ (2*a+b)+'.|El costo marginal vale '+2*a*(2*a+b)+'.',tang(q=>(a*q+b)**2,2,2*a*(2*a+b),"La pendiente mide el costo marginal ya como función de la producción.",0,5)),
+ ({a,b})=>N('Si U(q)=50q−q², q(A)='+a+'+'+b+'A y la campaña cuesta 5A, calcula la tasa neta respecto de A en A=1.',b*(50-2*(a+b))-5,'Compón la utilidad y resta el gasto de campaña.|La cadena da b(50−2q)−5. En A=1, q='+(a+b)+'.|La tasa neta es '+(b*(50-2*(a+b))-5)+'.',tang(A=>50*(a+b*A)-(a+b*A)**2-5*A,1,b*(50-2*(a+b))-5,"La pendiente ya descuenta el gasto publicitario.",0,4)),
+ ({a,b})=>N('Con demanda q(p)=100−'+a+'p, precio p(t)='+b+'+t² e ingreso R=pq, calcula dR/dt en t=2.',4*(100-2*a*(b+4)),'El ingreso respecto de p es 100p−ap².|Multiplica (100−2ap) por dp/dt=2t. En t=2, p='+(b+4)+'.|La tasa de ingreso es '+4*(100-2*a*(b+4))+'.',tang(t=>{let p=b+t*t;return 100*p-a*p*p},2,4*(100-2*a*(b+4)),"Tangente del ingreso respecto al tiempo.",0,4))
+);
+add(
+ ({a,b})=>N('Calcula f′(0) si f(x)='+b+'e<sup>'+a+'x</sup>.',a*b,'La exponencial natural se conserva al derivar.|Multiplica por la derivada a del exponente.|En cero e⁰=1 y queda '+a*b+'.',tang(x=>b*Math.exp(a*x),0,a*b,"Pendiente inicial de la exponencial.",-1,1)),
+ ({a,b})=>N('Calcula f′(0) si f(x)='+a+'<sup>'+b+'x</sup>. Redondea a tres decimales.',b*Math.log(a),'Una base a distinta de e introduce el factor ln(a).|La cadena aporta b por el exponente bx.|En cero la pendiente vale b ln(a) ≈ '+fmt(b*Math.log(a))+'.',tang(x=>a**(b*x),0,b*Math.log(a),"El factor ln(a) determina la pendiente.",-.6,.5)),
+ ({a,b})=>N('Calcula f″(0) para f(x)=e<sup>'+a+'x²+'+b+'x</sup>.',2*a+b*b,'Define u=ax²+bx. Primera derivada: u′eᵘ.|La segunda es [u″+(u′)²]eᵘ por producto y cadena.|En cero eᵘ=1, u″=2a y u′=b. El resultado es '+(2*a+b*b)+'.',curveAt(x=>Math.exp(a*x*x+b*x),0,"La curvatura inicial incorpora la curvatura del exponente.",[],-.5,.5)),
+ ({a,b})=>N('Sea f(x)=e<sup>kx</sup>+'+b+'e<sup>−x</sup>. ¿Qué k hace que f′(0)='+a+'?',a+b,'La derivada es keᵏˣ−be⁻ˣ.|En cero, ambas exponenciales valen 1, así que k−b=a.|k='+(a+b)+'. La pendiente neta es la diferencia entre las dos contribuciones.',tang(x=>Math.exp((a+b)*x)+b*Math.exp(-x),0,a,"La pendiente inicial combina crecimiento y decrecimiento.",-.5,.4))
+);
+add(
+ ({a,b})=>N('Una inversión vale V(t)='+100*a+'e<sup>'+b+'/100·t</sup>. Calcula el crecimiento instantáneo inicial.',a*b,'Para V=Aeʳᵗ, la derivada es rV.|En t=0 se tiene V='+100*a+' y r='+b+'/100.|La tasa inicial es '+a*b+' unidades monetarias por periodo.',tang(t=>100*a*Math.exp(b*t/100),0,a*b,"La pendiente inicial muestra la tasa de crecimiento.",0,12)),
+ ({a,b})=>N('Un activo vale '+100*a+'e<sup>−'+b+'/10·t</sup>. ¿Cuándo llega a la mitad de su valor? Redondea a tres decimales.',10*Math.log(2)/b,'Divide entre el valor inicial para llegar a e⁻ʳᵗ=1/2.|Aplica ln y despeja t=ln(2)/r.|La vida media es '+fmt(10*Math.log(2)/b)+' periodos.',curveAt(t=>100*a*Math.exp(-b*t/10),10*Math.log(2)/b,"El punto señalado corresponde a la mitad del valor inicial.",[],0,30*Math.log(2)/b)),
+ ({a,b})=>N('Una inversión A vale '+100*a+'e<sup>0.2t</sup> y otra B vale '+200*a+'e<sup>0.1t</sup>. ¿Cuándo se igualan? Redondea a tres decimales.',10*Math.log(2),'Iguala ambos modelos y cancela el valor inicial de A.|Divide entre e⁰·¹ᵗ: e⁰·¹ᵗ=2.|t=10ln2≈'+fmt(10*Math.log(2))+' periodos. La inversión con mayor tasa alcanza a la otra.',graph("Las inversiones se igualan en la intersección.",[curve(t=>100*a*Math.exp(.2*t),0,10,"A"),curve(t=>200*a*Math.exp(.1*t),0,10,"B"),dots([[10*Math.log(2),400*a]],"Igualdad")],"t","Valor")),
+ ({a,b})=>N('Ingresos acumulados R(t)='+100*a+'e<sup>0.2t</sup> y costos C(t)='+100*a+'e<sup>0.1t</sup>. ¿En qué tiempo los ingresos marginales triplican los costos marginales? Redondea a tres decimales.',10*Math.log(1.5),'Deriva los dos modelos. El cociente de las tasas es 2e⁰·¹ᵗ.|Iguala a 3, divide entre 2 y toma ln.|t≈'+fmt(10*Math.log(1.5))+'. Se comparan tasas, no niveles acumulados.',curveAt(t=>2*Math.exp(.1*t),10*Math.log(1.5),"La altura 3 es la razón de las tasas buscada.",[segment(0,3,8,3,"Razón objetivo",true)],0,8))
+);
+add(
+ ({a,b})=>N('Calcula f′(0) si f(x)='+a+' ln(1+'+b+'x).',a*b,'La derivada de ln u es u′/u.|f′(x)=ab/(1+bx). Evalúa en cero.|La pendiente es '+a*b+'.',tang(x=>a*Math.log(1+b*x),0,a*b,"La pendiente inicial es positiva.",-.75/b,1)),
+ ({a,b})=>N('Para f(x)=ln(x²+'+b+'), calcula f′('+a+').',2*a/(a*a+b),'El argumento es positivo para todo x porque b>0.|Usa la cadena: f′(x)=2x/(x²+b).|En el punto resulta '+frac(2*a,a*a+b)+'.',tang(x=>Math.log(x*x+b),a,2*a/(a*a+b),"La pendiente depende del punto de evaluación.")),
+ ({a,b})=>N('Con f(x)=ln('+a+'x−1)−ln(x+'+b+'), encuentra f′(1).',a/(a-1)-1/(1+b),'Interseca los dominios: x>1/a.|Resta las derivadas: a/(ax−1)−1/(x+b).|En 1 el resultado es '+fmt(a/(a-1)-1/(1+b))+'.',tang(x=>Math.log(a*x-1)-Math.log(x+b),1,a/(a-1)-1/(1+b),"Se grafica solo la región donde existen ambos logaritmos.",1/a+.09,4)),
+ ({a,b})=>N('Para f(x)=ln(x²+'+a*a+'), encuentra el valor positivo donde f″ cambia de signo.',a,'Primera derivada: 2x/(x²+a²).|Por cociente, f″=2(a²−x²)/(x²+a²)². El denominador es positivo.|La raíz positiva es '+a+' y el signo cambia de + a −.',model(x=>Math.log(x*x+a*a),-2*a,2*a,"Los puntos destacados separan tramos de distinta concavidad.",[[-a,Math.log(2*a*a)],[a,Math.log(2*a*a)]]))
+);
+add(
+ ({a,b})=>N('Si una demanda es q(p)=100−'+a+' ln p, calcula q′(1).',-a,'El precio p debe ser positivo.|La derivada es −a/p.|En p=1, la demanda cambia inicialmente a razón de −'+a+' unidades por peso.',tang(p=>100-a*Math.log(p),1,-a,"Pendiente de demanda respecto al precio.",.2,4)),
+ ({a,b})=>N('Una campaña logra Y(A)='+a+' ln(1+'+b+'A). Calcula la tasa marginal al inicio.',a*b,'La función logarítmica modela rendimiento marginal decreciente.|Y′(A)=ab/(1+bA).|En A=0 vale '+a*b+'.',tang(A=>a*Math.log(1+b*A),0,a*b,"La respuesta aumenta, pero su pendiente disminuye.",0,3)),
+ ({a,b})=>N('Para q(p)='+a+'−'+b+' ln p, halla la elasticidad con signo en p=1.',-b/a,'Usa E=(p/q)q′. En p=1 la cantidad vale a.|Como q′(p)=−b/p, la elasticidad es −b/q.|En p=1 se obtiene −'+frac(b,a)+'.',curveAt(p=>a-b*Math.log(p),1,"El punto destaca el precio al que se mide la sensibilidad porcentual.",[],.3,Math.min(3,Math.exp(a/b)*.98))),
+ ({a,b})=>N('Una campaña da Y(A)='+a+' ln(1+A) y cuesta A/'+b+'. ¿Qué inversión maximiza el beneficio neto?',a*b-1,'El beneficio neto es B(A)=a ln(1+A)−A/b.|Iguala B′(A)=a/(1+A)−1/b a cero y despeja A=ab−1.|La segunda derivada es negativa. El óptimo es '+(a*b-1)+'.',tang(A=>a*Math.log(1+A)-A/b,a*b-1,0,"La pendiente horizontal corresponde al máximo.",0,2*a*b))
+);
+add(
+ ({a,b})=>N('Para f(x)='+a+' sen('+b+'x), calcula f′(0). Usa radianes.',a*b,'Deriva el seno a coseno y conserva el argumento.|Multiplica por b de la cadena.|En x=0 el coseno vale 1 y la pendiente es '+a*b+'.',tang(x=>a*Math.sin(b*x),0,a*b,"Pendiente en el cruce con el eje.",-Math.PI/b,Math.PI/b)),
+ ({a,b})=>N('Calcula f″(0) si f(x)='+a+' cos('+b+'x).',-a*b*b,'Primera derivada: −ab sen(bx).|Segunda derivada: −ab² cos(bx).|En cero vale −'+a*b*b+'.',curveAt(x=>a*Math.cos(b*x),0,"La curvatura es negativa en el máximo del coseno.",[],-Math.PI/b,Math.PI/b)),
+ ({a,b})=>N('Para f(x)=sen²('+b+'x), calcula f′(π/'+4*b+').',b,'Aplica cadena: 2sen(bx)cos(bx)·b.|En x=π/(4b), ambos factores trigonométricos valen √2/2.|La pendiente es '+b+'.',tang(x=>Math.sin(b*x)**2,Math.PI/(4*b),b,"Se indica la tangente en un punto interior del ascenso.",0,Math.PI/b)),
+ ({a,b})=>N('La demanda es D(t)=100+'+a+' sen(πt/'+b+'). Calcula su máxima tasa de crecimiento. Redondea a tres decimales.',a*Math.PI/b,'Deriva respecto del tiempo: D′=(aπ/b)cos(πt/b).|El máximo del coseno es 1. Ocurre en t=0 y se repite cada periodo.|La mayor tasa de crecimiento es '+fmt(a*Math.PI/b)+' unidades por periodo.',tang(t=>100+a*Math.sin(Math.PI*t/b),0,a*Math.PI/b,"La tangente muestra el crecimiento más rápido.",-b/2,2*b))
+);
+add(
+ ({a,b})=>N('Encuentra la ordenada al origen de la tangente a f(x)=x²+'+b+' en x='+a+'.',b-a*a,'La pendiente es 2a y el punto tiene altura a²+b.|La tangente es y=a²+b+2a(x−a).|Con x=0 se obtiene '+(b-a*a)+'.',tang(x=>x*x+b,a,2*a,"La línea discontinua es la tangente.",0,a+2)),
+ ({a,b})=>N('Usa la tangente a √x en x='+a*a+' para aproximar √'+(a*a+b)+'. Redondea a tres decimales.',a+b/(2*a),'La altura inicial es a y la pendiente es 1/(2a).|El incremento horizontal es b. El incremento lineal es b/(2a).|La estimación es '+fmt(a+b/(2*a))+'. La concavidad hace que sea mayor que el valor exacto.',tang(x=>Math.sqrt(x),a*a,1/(2*a),"La tangente aproxima la raíz cerca del punto base.",.3,a*a+b+3)),
+ ({a,b})=>N('Para C(q)=100+'+b+'q+q², usa la tangente desde q='+a+' para estimar C('+ (a+3)+').',100+b*a+a*a+3*(b+2*a),'Evalúa el costo base C(a)='+(100+b*a+a*a)+'.|La pendiente C′(a)='+(b+2*a)+' multiplica el incremento 3.|La estimación es '+(100+b*a+a*a+3*(b+2*a))+'.',tang(q=>100+b*q+q*q,a,b+2*a,"Compara la recta y el costo exacto tras aumentar producción.",0,a+5)),
+ ({a,b})=>N('Para f(x)=x³, encuentra la abscisa positiva donde la tangente es paralela a la recta de pendiente '+3*a*a+'.',a,'La condición de paralelismo iguala las pendientes.|Resuelve 3x²='+3*a*a+', que tiene dos raíces opuestas.|La abscisa positiva es '+a+'.',tang(x=>x**3,a,3*a*a,"La tangente tiene la pendiente impuesta.",0,a+3))
+);
+add(
+ ({a,b})=>N('Halla dy/dx en ('+a+','+b+') si x²+y²='+(a*a+b*b)+'.',-a/b,'Deriva la relación: 2x+2y·y′=0.|Despeja y′=−x/y, mientras y≠0.|En el punto vale −'+frac(a,b)+'.',graph("El punto está sobre la circunferencia.",[circle(0,0,Math.hypot(a,b),"Relación"),dots([[a,b]],"Punto")],"x","y")),
+ ({a,b})=>N('Halla la pendiente de xy='+a*b+' en x='+a+' en el primer cuadrante.',-b/a,'Por producto, y+x y′=0.|Sobre la curva, y=ab/x. En x=a, y=b.|La pendiente es −'+frac(b,a)+'.',tang(x=>a*b/x,a,-b/a,"Tangente a una curva de producto constante.",.6,a+5)),
+ ({a,b})=>N('Sobre 2x²+y²='+(2*a*a+b*b)+', estima y en x='+(a+.1)+' usando la tangente en ('+a+','+b+'). Redondea a tres decimales.',b-.2*a/b,'La derivación da 4x+2y y′=0, así que y′=−2a/b en la rama superior.|La aproximación suma y′·0.1 a la altura b.|Se obtiene y≈'+fmt(b-.2*a/b)+'.',graph("La recta aproxima localmente la rama superior.",[curve(x=>Math.sqrt(2*a*a+b*b-2*x*x),Math.max(0,a-2),Math.sqrt(a*a+b*b/2)-.002,"Rama superior"),segment(a-.3,b+.6*a/b,a+.25,b-.5*a/b,"Tangente",true),dots([[a,b]],"Base")])),
+ ({a,b})=>N('Si xy+y²='+(a*b+b*b)+', halla y″ en ('+a+','+b+'). Redondea a tres decimales.',2*b*(a+b)/(a+2*b)**3,'Primero y+(x+2y)y′=0, luego y′=−y/(x+2y).|Deriva la identidad otra vez: 2y′+2(y′)²+(x+2y)y″=0.|Al sustituir y′=−b/(a+2b), queda '+fmt(2*b*(a+b)/(a+2*b)**3)+'.',curveAt(x=>(-x+Math.sqrt(x*x+4*(a*b+b*b)))/2,a,"La rama que pasa por el punto tiene tangente y curvatura bien definidas."))
+);
+const signs=(f,a,b,c,caption)=>graph(caption,[curve(f,a,b,"Función"),segment(a,0,b,0,"Eje de signos",true),...c.map(x=>dots([[x,0]],"Separación"))],"x","Derivada");
+add(
+ ({a,b})=>N('Para f(x)=x²−'+2*a+'x+'+b+', ¿en qué x cambia de decreciente a creciente?',a,'f′(x)=2(x−a).|Separa la recta en x=a. A la izquierda f′<0 y a la derecha f′>0.|El cambio ocurre en x='+a+'.',signs(x=>2*(x-a),a-3,a+3,[a],"La derivada cruza de negativo a positivo.")),
+ ({a,b})=>Q('Para f(x)='+term("x",a)+'³+'+b+', ¿qué sucede en x='+a+'?','Sigue creciendo',['Máximo local','Mínimo local','Asíntota'],'f′(x)=3(x−a)². Su único cero está en x=a.|Prueba a−1 y a+1: la derivada es 3 en ambos.|La monotonía creciente se mantiene. El cero no corresponde a un extremo.',signs(x=>3*(x-a)**2,a-2,a+2,[a],"La derivada toca cero y conserva el signo.")),
+ ({a,b})=>{const f=x=>x**3-3*a*a*x+b;return N('Para f(x)=x³−'+3*a*a+'x+'+b+', calcula la altura del máximo local.',2*a**3+b,'Factoriza f′=3(x+a)(x−a). Los cortes son −a y a.|Prueba −a−1, 0 y a+1. La tabla de signos es +, −, +.|Hay máximo en −a. Evalúa f(−a)='+ (2*a**3+b)+'.',model(f,-1.65*a,1.65*a,"Se señalan los dos puntos críticos de la cúbica.",[[-a,f(-a)],[a,f(a)]]))},
+ ({a,b})=>Q('Analiza crecimiento de f(x)='+math(frac(a+'x+'+b,'x−'+a))+'.','Decrece en cada rama',['Crece en cada rama','Tiene mínimo en la separación','Tiene máximo en la separación'],'Elimina x=a mediante el denominador; no es un punto de la gráfica.|El numerador de f′ es −a²−b, y el denominador es (x−a)² positivo en ambas ramas.|La derivada es negativa en cada intervalo del dominio. La separación no es un extremo.',graph("Las dos ramas decrecen y están separadas por la asíntota.",[curve(x=>(a*x+b)/(x-a),a-5,a-.6,"Izquierda"),curve(x=>(a*x+b)/(x-a),a+.6,a+5,"Derecha"),boundary(a,-15,15)]))
+);
+add(
+ ({a,b})=>N('Encuentra el mínimo absoluto de f(x)='+term('x',a)+'²+'+b+' en [0,'+(2*a)+'].',b,'El vértice pertenece al intervalo cerrado.|Compara f(0)=f(2a)=a²+b con f(a)=b.|El mínimo absoluto vale '+b+'.',curveAt(x=>(x-a)**2+b,a,"El vértice está dentro del intervalo.",[],0,2*a)),
+ ({a,b})=>N('Encuentra el máximo absoluto de f(x)='+term('x',a)+'²+'+b+' en [1,'+(a+3)+'].',Math.max((1-a)**2+ b,9+b),'Los candidatos son 1, a y a+3.|Las alturas son '+((1-a)**2+b)+', '+b+' y '+(9+b)+'.|El máximo vale '+Math.max((1-a)**2+b,9+b)+'. Si hay empate, ambos extremos lo alcanzan.',model(x=>(x-a)**2+b,1,a+3,"El mayor valor se obtiene comparando fronteras.",[[1,(1-a)**2+b],[a,b],[a+3,9+b]])),
+ ({a,b})=>N('Calcula el mínimo absoluto de f(x)=|x−'+a+'|+'+b+' en [0,'+(a+3)+'].',b,'La derivada no existe en x=a, pero el punto pertenece al dominio.|Compara a+b, b y 3+b en los extremos y en la esquina.|El mínimo vale '+b+' y se alcanza en la esquina.',model(x=>Math.abs(x-a)+b,0,a+3,"La esquina es un candidato aunque no haya derivada.",[[0,a+b],[a,b],[a+3,3+b]])),
+ ({a,b})=>{const f=x=>x**3-3*a*a*x+b;return N('Calcula el máximo absoluto de f(x)=x³−'+3*a*a+'x+'+b+' en [−'+a+','+(2*a+1)+'].',f(2*a+1),'Los ceros de f′ son −a y a. −a coincide con el extremo izquierdo.|Evalúa f(−a)='+(2*a**3+b)+', f(a)='+f(a)+' y f(2a+1)='+f(2*a+1)+'.|Gana el extremo derecho: '+f(2*a+1)+'. El extremo local por sí solo no decide el máximo absoluto.',model(f,-a,2*a+1,"La frontera derecha puede superar al máximo local.",[[-a,f(-a)],[a,f(a)],[2*a+1,f(2*a+1)]]))}
+);
+add(
+ ({a,b})=>Q('Para f(x)='+a+'x²+'+b+', ¿qué concavidad tiene la gráfica?','Convexa en todo el dominio',['Cóncava hacia abajo','Cambia de concavidad en cero','No se puede determinar'],'La segunda derivada es '+2*a+'.|Es positiva para cualquier entrada.|Las pendientes aumentan en todo el dominio.',model(x=>a*x*x+b,-3,3,"La curva es convexa en todo el intervalo mostrado.")),
+ ({a,b})=>N('Calcula la abscisa de inflexión de f(x)='+term('x',a)+'³+'+b+'.',a,'La segunda derivada es 6(x−a).|En x=a vale cero. Su signo es negativo a la izquierda y positivo a la derecha.|Hay inflexión en x='+a+' porque la concavidad cambia.',curveAt(x=>(x-a)**3+b,a,"El punto marca el cambio de concavidad.")),
+ ({a,b})=>N('Encuentra la abscisa positiva de inflexión de f(x)=x⁴−'+6*a*a+'x²+'+b+'.',a,'Factoriza f″=12(x+a)(x−a).|Su signo es + fuera de [−a,a] y − dentro. Los dos ceros son cambios de signo.|El punto de inflexión positivo se encuentra en x='+a+'.',signs(x=>12*(x*x-a*a),-1.65*a,1.65*a,[-a,a],"El signo de la segunda derivada decide la concavidad.")),
+ ({a,b})=>N('Las ventas siguen S(m)=100+'+20*b+'m+'+3*a+'m²−m³ en [0,'+(a+2)+']. ¿En qué nivel de inversión es máxima la tasa marginal?',a,'La tasa marginal es S′=20b+6am−3m²; se maximiza esa tasa.|Su derivada es S″=6(a−m), positiva antes de a y negativa después.|La tasa máxima ocurre en m='+a+'. Eso describe el crecimiento marginal, no el máximo de las ventas.',curveAt(x=>20*b+6*a*x-3*x*x,a,"El vértice mostrado corresponde a la tasa, no a las ventas totales.",[],0,a+2))
+);
+add(
+ ({a,b})=>N('Maximiza U(q)=−q²+'+2*a+'q−'+b+' para q≥0. ¿Qué cantidad eliges?',a,'Deriva: U′=−2q+2a.|Al igualar a cero sale q=a. El punto es factible.|U″=−2, así que q='+a+' maximiza la utilidad.',tang(q=>-q*q+2*a*q-b,a,0,"El vértice es el máximo de la utilidad.",0,2*a+1)),
+ ({a,b})=>N('Si p(q)='+(b+2*a)+'−q y C(q)=50+'+b+'q, calcula el precio óptimo.',a+b,'Forma U(q)=qp−C=−q²+2aq−50.|El máximo de esta cuadrática está en q=a y respeta p≥0.|El precio recomendado es p(a)=a+b='+(a+b)+'.',curveAt(q=>-q*q+2*a*q-50,a,"La gráfica identifica la producción óptima antes de calcular el precio.",[],0,2*a+b)),
+ ({a,b})=>N('Minimiza A(q)=q+'+a*a+'/q+'+b+' para q>0. ¿Cuál es el costo medio mínimo?',2*a+b,'La derivada es 1−a²/q². Se anula en q=a.|La derivada pasa de negativa a positiva. Los extremos no dan un menor costo.|A(a)=2a+b='+(2*a+b)+'.',curveAt(q=>q+a*a/q+b,a,"El mínimo de costo medio ocurre en el fondo de la curva.",[],.6,a+5)),
+ ({a,b})=>N('Una empresa obtiene U(q)=−q²+'+2*a+'q−'+b+' cuando opera y 0 si cierra. ¿Cuál es la mayor utilidad disponible?',Math.max(0,a*a-b),'Primero optimiza la utilidad condicionada a operar: q=a.|El beneficio de operar es a²−b='+(a*a-b)+'. Compáralo con 0 por cerrar.|La mayor utilidad disponible es '+Math.max(0,a*a-b)+'. Si empatan, ambas decisiones dan la misma utilidad.',model(q=>-q*q+2*a*q-b,0,2*a+1,"La línea horizontal representa la alternativa de cerrar.",[[a,a*a-b]],[segment(0,0,2*a+1,0,"Cerrar",true)]))
+);
+add(
+ ({a,b})=>N('Se desea maximizar U(q)=−q²+'+2*(a+b)+'q para 0≤q≤'+b+'. ¿Qué cantidad conviene?',b,'El vértice sin restricción está en a+b, por encima de la capacidad b.|U′ es positiva en todo el tramo permitido.|El máximo factible se obtiene con q='+b+'.',curveAt(q=>-q*q+2*(a+b)*q,b,"El tramo disponible termina antes del óptimo sin restricción.",[],0,b)),
+ ({a,b})=>{const x=2*a+.7,f=q=>-((q-x)**2)+30;return N('Con U(q)=30−'+term("q",x)+'², elige el mejor q entero no negativo.',Math.round(x),'La cantidad continua ideal es '+x+'.|Compara los dos enteros vecinos '+Math.floor(x)+' y '+Math.ceil(x)+'. El segundo está más cerca.|Resulta q='+Math.round(x)+'.',model(f,x-3,x+3,"Compara los puntos enteros que rodean el vértice.",[[Math.floor(x),f(Math.floor(x))],[Math.ceil(x),f(Math.ceil(x))]]))},
+ ({a,b})=>{const x=3*a+2,f=q=>-((q-x)**2)+40;return N('La utilidad es 40−'+term('q',x)+'². Solo se producen múltiplos de 3, con capacidad '+(3*a+2)+'. Encuentra el mejor q.',3*a,'Calcula el óptimo continuo q='+x+'.|El siguiente múltiplo de 3 por arriba sería '+(3*a+3)+', que rebasa la capacidad.|Se elige el mayor múltiplo factible, '+3*a+'.',model(f,0,x+2,"Los puntos muestran los lotes cercanos al máximo continuo.",[[3*a,f(3*a)],[3*a-3,f(3*a-3)]],[boundary(x,0,42)]))},
+ ({a,b})=>{const f=q=>-((q-2*a-1)**2)+30,k=2*a;return N('Sea U(q)=30−'+term('q',2*a+1)+'². Solo se permiten cantidades pares de 0 a '+(2*a+4)+'. ¿Cuál es la mayor utilidad?',29,'El vértice continuo cae en la cantidad impar '+(2*a+1)+'.|Compara '+k+' y '+(k+2)+'. Ambos están a distancia 1 del vértice.|Las dos cantidades son óptimas y la utilidad máxima es 30−1=29.',model(f,k-3,k+5,"Los dos puntos simétricos empatan.",[[k,29],[k+2,29]]))}
+);
+const disk=(a,b,r,cap,open=false)=>{const ring=circle(a,b,r,"Circunferencia",open);return graph(cap,[polygon(ring.points),ring],"x","y",[a-r-1,a+r+1,b-r-1,b+r+1])};
+const half=(f,a,b,cap,dash=true,lo=-2,hi=8,label="Frontera")=>{
+ const c=curve(f,a,b,label,{dash});return graph(cap,[polygon([[a,hi],...c.points,[b,hi]]),c],"x","y",[a,b,lo,hi]);
+};
+add(
+ ({a,b})=>N('Para z=√('+a*a+'−x²−y²), ¿qué radio tiene el dominio?',a,'La raíz par exige a²−x²−y²≥0.|Reordena como x²+y²≤a².|Es disco cerrado de radio '+a+'.',disk(0,0,a,"Se sombrea el disco y se incluye el borde.")),
+ ({a,b})=>N('Para z=ln(y−'+a+'x), ¿cuál es el ínfimo de y en la sección x=2?',2*a,'El argumento del logaritmo debe ser estrictamente positivo.|Con x=2, se pide y>2a.|El ínfimo es '+2*a+' y queda fuera.',half(x=>a*x,-2,4,"La región válida está encima de la recta excluida.",true,-2*a,4*a+2)),
+ ({a,b})=>N('En z=1/√('+a*a+'−x²−y²), fija x=0. ¿Cuál es el supremo de y?',a,'Como la raíz aparece abajo, exige a²−x²−y²>0.|En x=0 queda −a<y<a.|El supremo es '+a+', excluido por anular el denominador.',disk(0,0,a,"El disco es abierto por la división." ,true)),
+ ({a,b})=>Q('En z=1/∛('+a*a+'−x²−y²), ¿cómo son los puntos permitidos exteriormente a la circunferencia de radio '+a+'?','Todos están permitidos',['Ninguno está permitido','Solo se permite el borde','Solo se permiten puntos con x=0'],'La raíz cúbica acepta argumentos negativos y positivos.|El denominador falla solo si su argumento es cero, es decir, sobre la circunferencia.|Dentro y fuera son regiones válidas. La circunferencia está excluida.',graph("El color representa todo el plano visible, con la circunferencia excluida.",[polygon([[-a-1,-a-1],[a+1,-a-1],[a+1,a+1],[-a-1,a+1]]),circle(0,0,a,"Excluida",true)],"x","y",[-a-1,a+1,-a-1,a+1]))
+);
+const feasible=(a,b,cap)=>graph(cap,[polygon([[0,0],[b/a,0],[0,b]]),segment(0,b,b/a,0,"Frontera incluida")],"K","L",[0,b/a+1,0,b+1]);
+add(
+ ({a,b})=>N('Si K,L≥0 y '+a+'K+L≤'+a*b+', ¿qué máximo L corresponde a K=0?',a*b,'Fija K=0 y mantén la restricción de no negatividad.|El presupuesto permite L≤ab.|El punto superior del eje es L='+a*b+' y se incluye.',feasible(a,a*b,"El dominio factible es el triángulo sombreado.")),
+ ({a,b})=>N('Si K,L≥0 y '+a+'K+L≤'+a*b+', ¿qué máximo L corresponde a K=1?',a*(b-1),'Sustituye K=1 en la restricción.|L≤ab−a. El resultado es no negativo porque b≥3.|El máximo es '+a*(b-1)+'.',feasible(a,a*b,"El máximo se lee sobre la frontera a K=1.")),
+ ({a,b})=>N('Con K,L≥0, K+L≤'+(a+b)+' y 2K+L≤'+(a+2*b)+', calcula K en el cruce de las dos fronteras.',b,'Convierte ambas restricciones en igualdades para localizar el cruce.|Resta K+L=a+b de 2K+L=a+2b. Queda K=b.|Al sustituir L=a. En el cruce, ambas restricciones están activas.',graph("La región sombreada usa la menor de las dos cotas.",[polygon([[0,0],[b+a/2,0],[b,a],[0,a+b]]),segment(0,a+b,a+b,0,"Primera frontera"),segment(0,a+2*b,b+a/2,0,"Segunda frontera"),dots([[b,a]],"Cruce")],"K","L",[0,a+b+1,0,a+2*b+1])),
+ ({a,b})=>N('En z=ln(y+1)/√('+a*a+'−x²−y²), fija x=0. ¿Cuál es la longitud del intervalo de valores admisibles de y?',a+1,'El logaritmo exige y>−1. La raíz del denominador exige x²+y²<a².|En x=0, intersecta (−1,∞) y (−a,a); como a≥2, queda (−1,a).|La longitud es a+1='+(a+1)+'. Los dos extremos quedan fuera.',(()=>{const arc=param(t=>[a*Math.cos(t),a*Math.sin(t)],-Math.asin(1/a),Math.PI+Math.asin(1/a),"Arco excluido",{dash:true});const m=Math.sqrt(a*a-1);return graph("Se sombrea la intersección estricta dentro del disco y arriba de y=−1.",[polygon(arc.points),arc,segment(-m,-1,m,-1,"Recta excluida",true),segment(0,-1,0,a,"Sección x=0",true)],"x","y",[-a-1,a+1,-a-1,a+1])})())
+);
+add(
+ ({a,b})=>N('¿Qué radio tiene la curva de nivel '+a*a+' de z=x²+y²?',a,'Iguala z a la constante solicitada.|El nivel cumple x²+y²=a².|El radio es '+a+'.',graph("Al fijar la altura aparece una circunferencia.",[circle(0,0,a,"Nivel "+a*a)],"x","y",[-a-1,a+1,-a-1,a+1])),
+ ({a,b})=>N('Para z=(x−'+a+')²+(y−'+b+')², indica la abscisa del centro del nivel 4.',a,'El nivel es una suma de cuadrados igual a 4.|Reconoce la circunferencia de radio 2 y centro (a,b).|La abscisa del centro es '+a+'.',graph("La traslación cambia el centro, no el radio del nivel 4.",[circle(a,b,2,"Nivel 4"),dots([[a,b]],"Centro")],"x","y",[a-3,a+3,b-3,b+3])),
+ ({a,b})=>N('Para z=√('+a*a+'−x²−y²), calcula el radio del nivel z=1. Redondea a tres decimales.',Math.sqrt(a*a-1),'El nivel 1 sí está en el recorrido [0,a].|Al elevar al cuadrado queda x²+y²=a²−1.|El radio es '+fmt(Math.sqrt(a*a-1))+'. El nivel cero, de radio a, forma el borde del dominio.',graph("El círculo interior es el nivel 1. El exterior es el nivel 0.",[circle(0,0,a,"Nivel 0"),circle(0,0,Math.sqrt(a*a-1),"Nivel 1")],"x","y",[-a-1,a+1,-a-1,a+1])),
+ ({a,b})=>N('Para z=x²−'+a*a+'y², ¿cuál es la pendiente positiva de las rectas del nivel cero?',1/a,'Impón x²−a²y²=0.|Factoriza (x−ay)(x+ay)=0. Aparecen y=x/a e y=−x/a.|La pendiente positiva es '+frac(1,a)+'.',plot3("La superficie tiene forma de silla; el nivel cero la cruza por dos rectas.",[surface((x,y)=>x*x-a*a*y*y,-3,3,-3/a,3/a,"Superficie")],[{points:[[-3,-3/a,0],[3,3/a,0]],label:"Nivel cero"},{points:[[-3,3/a,0],[3,-3/a,0]],label:"Nivel cero"}]))
+);
+const iso=(c,xmax,cap,pts=[],extra=[])=>graph(cap,[curve(k=>c*c/k,Math.max(.2,c*c/xmax),xmax,"Isocuanta Q="+c),...extra,...(pts.length?[dots(pts,"Planes")]:[])],"K","L",[0,xmax,0,xmax]);
+add(
+ ({a,b})=>N('Si Q(K,L)=√(KL), ¿qué L alcanza Q='+a+' con K='+a+'?',a,'Fija la producción y eleva al cuadrado: KL=a².|Divide entre K=a, positivo.|El plan es (a,a).',iso(a,3*a,"La producción permanece fija al recorrer la isocuanta.",[[a,a]])),
+ ({a,b})=>N('Si Q=√(KL), calcula la pendiente dL/dK de la isocuanta Q='+a+' en K='+b+'.',-a*a/(b*b),'El nivel implica L=a²/K.|Deriva respecto del capital con Q fijo: −a²/K².|En K=b, la pendiente vale −'+frac(a*a,b*b)+'.',iso(a,Math.max(3*b,2*a*a/b),"El trabajo cae al aumentar capital sobre el mismo nivel.",[[b,a*a/b]])),
+ ({a,b})=>N('El costo es C(K,L)='+a+'K+L y se quiere Q=√(KL)='+b+'. Encuentra el capital óptimo. Redondea a tres decimales.',b/Math.sqrt(a),'Fija L=b²/K con K>0 y sustituye en C.|Deriva a−b²/K². Igualar a cero da K=b/√a; la segunda derivada es positiva.|K≈'+fmt(b/Math.sqrt(a))+'. La recta de isocosto es tangente en el plan óptimo.',iso(b,Math.max(4*b,2*b*Math.sqrt(a)),"La isocuanta toca la recta del menor costo.",[[b/Math.sqrt(a),b*Math.sqrt(a)]],[segment(0,2*b*Math.sqrt(a),2*b/Math.sqrt(a),0,"Isocosto mínimo",true)])),
+ ({a,b})=>N('Minimiza C='+a+'K+L para producir Q=√(KL)='+b+' con K≤'+fmt(b/(2*Math.sqrt(a)))+' (usa el límite exacto '+b+'/ (2√'+a+')). Da el capital óptimo con tres decimales.',b/(2*Math.sqrt(a)),'El óptimo sin capacidad es b/√a. La cota de capital es la mitad.|El costo sobre la isocuanta decrece mientras K<b/√a. Maximizar K dentro de la cota minimiza el costo.|El capital elegido es '+fmt(b/(2*Math.sqrt(a)))+'. El trabajo requerido aumenta respecto al óptimo libre.',iso(b,5*b*Math.sqrt(a),"La cota discontinua corta la isocuanta antes de su punto de tangencia libre.",[[b/(2*Math.sqrt(a)),2*b*Math.sqrt(a)]],[boundary(b/(2*Math.sqrt(a)),0,4*b*Math.sqrt(a))]))
+);
+const parab=(a,b,cap,paths=[])=>plot3(cap,[surface((x,y)=>a*x*x+b*y*y,-2,2,-2,2,"Superficie")],paths);
+add(
+ ({a,b})=>N('Si f(x,y)='+a+'x²+'+b+'y², calcula fₓ(1,2).',2*a,'Mantén fija y=2.|Deriva el término en x: fₓ=2ax. El término en y se trata como constante.|En x=1 vale '+2*a+'.',parab(a,b,"El corte con y=2 muestra qué variable cambia.",[{points:Array.from({length:31},(_,i)=>{let x=i/10-1;return[x,2,a*x*x+4*b]}),label:"Corte y=2"}])),
+ ({a,b})=>N('Para C(q,r)='+a+'q²+'+b+'qr+r², calcula Cᵣ(2,3).',2*b+6,'Fija q al derivar respecto de r.|El primer término no cambia. Los otros dan bq+2r.|En (2,3), el costo marginal respecto de r es '+(2*b+6)+'.',plot3("El costo aumenta a lo largo del corte q=2.",[surface((q,r)=>a*q*q+b*q*r+r*r,0,4,0,4,"Costo")],[{points:[[2,3,4*a+6*b+9]],label:"Evaluación"}],"q","r","C")),
+ ({a,b})=>N('Sea f(x,y)='+a+'x²y+'+b+'xy². Calcula fₓᵧ(1,2) derivando primero en x.',2*a+4*b,'Primera derivada en x: 2axy+by².|Ahora deriva en y: 2ax+2by.|En (1,2) se obtiene '+(2*a+4*b)+'.',plot3("La parcial mixta mide cómo cambia una pendiente al variar la otra entrada.",[surface((x,y)=>a*x*x*y+b*x*y*y,0,3,0,3,"Función")],[{points:[[1,2,2*a+4*b]],label:"Evaluación"}])),
+ ({a,b})=>N('Si z='+a+'x²+'+b+'y², x=2t e y=t², calcula dz/dt en t=1.',8*a+4*b,'Usa dz/dt=zₓx′+zᵧy′. En t=1 se tiene (x,y)=(2,1).|Las parciales son 4a y 2b. Ambas tasas de entrada valen 2 en ese punto.|El total es '+(8*a+4*b)+'. También se obtiene al derivar z(t)=4at²+bt⁴.',plot3("La trayectoria sobre la superficie cambia x e y simultáneamente.",[surface((x,y)=>a*x*x+b*y*y,0,3,0,2,"Superficie")],[{points:Array.from({length:51},(_,i)=>{let t=i/40;return[2*t,t*t,4*a*t*t+b*t**4]}),label:"Trayectoria"}]))
+);
+const sphere=(r,cap,pt)=>plot3(cap,[surface((x,y)=>Math.sqrt(r*r-x*x-y*y), -r,r,-r,r,"Rama superior")],pt?[{points:[pt],label:"Punto"}]:[]);
+add(
+ ({a,b})=>N('Si x²+y²+z²='+(a*a+b*b+1)+', calcula zₓ en ('+a+',1,'+b+').',-a/b,'Fija y y deriva: 2x+2z zₓ=0.|Como z=b≠0, puedes despejar zₓ=−x/z.|Sustituye el punto para obtener −'+frac(a,b)+'.',sphere(Math.sqrt(a*a+b*b+1),"La rama superior se evalúa con y fija.",[a,1,b])),
+ ({a,b})=>N('Si x²+'+a+'y²+z²='+(a+b*b+1)+', calcula zᵧ en (1,1,'+b+').',-a/b,'Fija x y deriva respecto de y: 2ay+2z zᵧ=0.|Despeja zᵧ=−ay/z.|En el punto vale −'+frac(a,b)+'.',plot3("La rama superior de la superficie pasa por el punto indicado.",[surface((x,y)=>Math.sqrt(Math.max(0,a+b*b+1-x*x-a*y*y)),0,2,0,1.3,"Rama superior")],[{points:[[1,1,b]],label:"Punto"}])),
+ ({a,b})=>N('La relación yz+x²='+(a*a+b)+' define z cerca de ('+a+',1,'+b+'). Calcula zₓₓ.',-2,'Despeja localmente z=(a²+b−x²)/y, ya que y=1≠0.|Con y fija, las dos derivadas son −2x/y y −2/y.|En y=1, zₓₓ=−2.',plot3("La gráfica muestra la curvatura de z en la dirección de x.",[surface((x,y)=>(a*a+b-x*x)/y,a-1.2,a+1.2,.6,1.5,"Superficie")],[{points:[[a,1,b]],label:"Punto"}])),
+ ({a,b})=>N('Si xz+yz='+b*(a+1)+' pasa por ('+a+',1,'+b+'), calcula zₓᵧ. Redondea a tres decimales.',2*b/(a+1)**2,'Agrupa z(x+y)=b(a+1). En el punto x+y≠0.|Deriva z=b(a+1)/(x+y): zₓ=−b(a+1)/(x+y)². Vuelve a derivar respecto de y.|En el punto, zₓᵧ=2b/(a+1)²≈'+fmt(2*b/(a+1)**2)+'.',plot3("Las dos variables afectan el denominador de la altura.",[surface((x,y)=>b*(a+1)/(x+y),a-1,a+2,.5,2.5,"Superficie")],[{points:[[a,1,b]],label:"Punto"}]))
+);
+add(
+ ({a,b})=>N('Para f(x,y)='+a+'x²+'+b+'y², halla el coeficiente de h=x−1 del Taylor de grado 1 en (1,1).',2*a,'El coeficiente lineal es fₓ en el punto base.|fₓ=2ax. Evalúa en x=1.|El coeficiente es '+2*a+'.',parab(a,b,"El coeficiente es una pendiente local.",[{points:[[1,1,a+b]],label:"Base"}])),
+ ({a,b})=>N('¿Cuál es el coeficiente de xy en el Taylor de grado 2 de e<sup>'+a+'x+'+b+'y</sup> alrededor del origen?',a*b,'El término mixto usa fₓᵧ(0,0).|Al derivar primero respecto de x y después de y resulta ab·eᵘ.|En el origen vale '+a*b+'. El factor 2 del término mixto cancela el 1/2.',plot3("La superficie exponencial cambia en ambas direcciones.",[surface((x,y)=>Math.exp(a*x+b*y),-.3,.3,-.3,.3,"Exponencial")],[{points:[[0,0,1]],label:"Centro"}])),
+ ({a,b})=>N('Aproxima ln(1+'+a+'x+'+b+'y) en (0.02,0.01) con Taylor de grado 2 en (0,0). Redondea a tres decimales.',(2*a+b)/100-((2*a+b)/100)**2/2,'Usa u=ax+by. El desarrollo de ln(1+u) hasta grado 2 es u−u²/2.|En el punto u='+(2*a+b)+'/100. Sustituye en el polinomio.|La aproximación es '+fmt((2*a+b)/100-((2*a+b)/100)**2/2)+'.',graph("Sobre la trayectoria al punto, el polinomio aproxima el logaritmo.",[curve(t=>Math.log(1+t),-.15,.26,"Función"),curve(t=>t-t*t/2,-.15,.26,"Taylor grado 2",{dash:true}),dots([[(2*a+b)/100,(2*a+b)/100-((2*a+b)/100)**2/2]],"Aproximación")],"u","Valor")),
+ ({a,b})=>N('Para f(x,y)='+a+'x²+'+b+'xy+y², usa el plano tangente en (1,1) para estimar f(1.2,0.9). ¿Cuál es el error con signo f−estimación?',.04*a-.02*b+.01,'Los incrementos son h=0.2, k=−0.1. El plano recoge el valor y los términos de primer grado.|Como f es cuadrática, el error exacto es ah²+bhk+k².|El error con signo es '+fmt(.04*a-.02*b+.01)+'. El término mixto puede reducirlo.',plot3("La superficie cuadrática y el plano coinciden en el punto base.",[surface((x,y)=>a*x*x+b*x*y+y*y,.55,1.45,.55,1.45,"Superficie"),surface((x,y)=>a+b+1+(2*a+b)*(x-1)+(b+2)*(y-1),.55,1.45,.55,1.45,"Plano")],[{points:[[1,1,a+b+1],[1.2,.9,1.44*a+1.08*b+.81]],label:"Base y evaluación"}]))
+);
+add(
+ ({a,b})=>N('Halla la abscisa del punto crítico de f(x,y)='+term('x',a)+'²+'+term('y',b)+'².',a,'Calcula las dos parciales de primer orden.|Iguala 2(x−a) y 2(y−b) a cero por separado.|El mínimo está en (a,b), así que la abscisa es '+a+'.',plot3("La superficie tiene forma de cuenco.",[surface((x,y)=>(x-a)**2+(y-b)**2,a-2,a+2,b-2,b+2,"Función")],[{points:[[a,b,0]],label:"Mínimo"}])),
+ ({a,b})=>Q('Clasifica el origen para f(x,y)='+a+'x²−'+b+'y².','Punto silla',['Mínimo local','Máximo local','Criterio informa empate'],'El gradiente en el origen es cero.|El determinante del Hessiano es (2a)(−2b)=−4ab<0.|Hay un punto silla. La función sube por el eje x y baja por el eje y.',plot3("La curvatura cambia de signo según la dirección.",[surface((x,y)=>a*x*x-b*y*y,-2,2,-2,2,"Superficie")],[{points:[[0,0,0]],label:"Punto silla"}])),
+ ({a,b})=>N('Con U(q,r)='+2*a+'q+'+2*b+'r−q²−r², halla la utilidad máxima en q,r≥0.',a*a+b*b,'Resuelve 2a−2q=0 y 2b−2r=0. El punto (a,b) es factible.|El Hessiano tiene diagonal −2,−2 y términos mixtos cero. Es negativo definido en todo el plano.|Al evaluar el máximo se obtiene a²+b²='+(a*a+b*b)+'.',plot3("La superficie alcanza su mayor valor en el punto señalado.",[surface((q,r)=>2*a*q+2*b*r-q*q-r*r,0,2*a,0,2*b,"Utilidad")],[{points:[[a,b,a*a+b*b]],label:"Óptimo"}],"q","r","U")),
+ ({a,b})=>{const k=a+b+1,f=(x,y)=>(x-a)**2+(y-b)**2;return N('Minimiza '+term('x',a)+'²+'+term('y',b)+'² sujeto a x+y='+k+'. Encuentra la abscisa óptima.',a+.5,'Sustituye y='+k+'−x para reducir a una variable.|La derivada es 2(x−a)−2('+k+'−x−b). Al igualarla a cero resulta x=a+1/2.|La segunda derivada es 4>0. El punto óptimo es ('+(a+.5)+','+(b+.5)+').',plot3("La curva marcada es la superficie restringida al plano de la condición.",[surface(f,a-2,a+2,b-2,b+2,"Superficie")],[{points:Array.from({length:41},(_,i)=>{let x=a-1+i/16;return[x,k-x,f(x,k-x)]}),label:"Restricción"},{points:[[a+.5,b+.5,.5]],label:"Óptimo"}]))}
+);
+
+const ink=["#0c695e","#9e4d31","#465884","#7f611d","#477c91","#73496e"];
+let rotation=-0.72;
+const drawPlot=(canvas,figure)=>{
+ const ctx=canvas.getContext("2d"); const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle="#fcfdfb";ctx.fillRect(0,0,w,h);
+ ctx.lineJoin="round";ctx.lineCap="round";ctx.font="15px system-ui";
+ const stroke=(points,project,col,width=2.6,dash=false,fill=false)=>{
+  if(!points.length)return;
+  ctx.beginPath();points.forEach((p,i)=>{let [x,y]=project(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+  if(fill){ctx.closePath();ctx.fillStyle=col;ctx.fill();return;}
+  ctx.strokeStyle=col;ctx.lineWidth=width;ctx.setLineDash(dash?[9,7]:[]);ctx.stroke();ctx.setLineDash([]);
+ };
+ const mark=(p,project,col,open)=>{
+  const [x,y]=project(p);ctx.beginPath();ctx.arc(x,y,4.8,0,Math.PI*2);ctx.fillStyle=open?"#fcfdfb":col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
+ };
+ const label=(value,x,y,align="left")=>{ctx.fillStyle="#3d5550";ctx.textAlign=align;ctx.fillText(value,x,y)};
+ if(figure.meshes){
+  const blocks=figure.meshes.map(m=>({
+   label:m.label, rows:Array.from({length:15},(_,i)=>Array.from({length:15},(_,j)=>{
+    const x=m.a+(m.b-m.a)*i/14,y=m.c+(m.d-m.c)*j/14;return [x,y,m.f(x,y)];
+   }))
+  }));
+  const cloud=[...blocks.flatMap(b=>b.rows.flat()),...figure.paths.flatMap(q=>q.points)].filter(p=>p.every(Number.isFinite));
+  const ranges=[0,1,2].map(i=>{let v=cloud.map(p=>p[i]);return [Math.min(...v),Math.max(...v)]});
+  const normalize=(x,i)=>{const [a,b]=ranges[i];return (x-(a+b)/2)/(b-a||1)};
+  const project=([x,y,z])=>{
+   x=normalize(x,0);y=normalize(y,1);z=normalize(z,2);
+   const s=Math.sin(rotation),c=Math.cos(rotation);
+   return [w/2+400*(x*c-y*s),h/2+150*(x*s+y*c)-214*z];
+  };
+  const origin=ranges.map(r=>r[0]);
+  for(let i=0;i<3;i++){
+   const dest=[...origin];dest[i]=ranges[i][1];stroke([origin,dest],project,"#809091",1.4);
+   let[x,y]=project(dest);label([figure.x,figure.y,figure.z][i],x+7,y-7);
+   label(fmt(dest[i]),x+7,y+15);
+  }
+  blocks.forEach((m,j)=>{
+   for(let k=0;k<15;k++){
+    for(const points of [m.rows[k],m.rows.map(r=>r[k])]){
+     const clean=points.filter(v=>v.every(Number.isFinite));if(clean.length>1)stroke(clean,project,ink[j%ink.length]+"85",1.1);
+    }
+   }
+  });
+  figure.paths.forEach((p,i)=>p.points.length===1?mark(p.points[0],project,ink[(i+blocks.length)%ink.length],false):stroke(p.points,project,ink[(i+blocks.length)%ink.length],3));
+  return;
+ }
+ const all=figure.series.flatMap(s=>s.points).filter(p=>p.every(Number.isFinite));
+ let [x0,x1,y0,y1]=figure.bounds||[Math.min(...all.map(p=>p[0])),Math.max(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[1]))];
+ if(!figure.bounds){const dx=(x1-x0||1)*.08,dy=(y1-y0||1)*.11; x0-=dx;x1+=dx;y0-=dy;y1+=dy;}
+ if(x0===x1){x0--;x1++;}if(y0===y1){y0--;y1++;}
+ let left=81,top=24,right=w-27,bottom=h-52;
+ if(figure.y==="y" && figure.x==="x"){
+  const ratio=(x1-x0)/(y1-y0),width=right-left,height=bottom-top;
+  if(width/height>ratio){const extra=(width-height*ratio)/2;left+=extra;right-=extra;}
+  else{const extra=(height-width/ratio)/2;top+=extra;bottom-=extra;}
+ }
+ const p=([x,y])=>[left+(x-x0)*(right-left)/(x1-x0),bottom-(y-y0)*(bottom-top)/(y1-y0)];
+ const tickStep=d=>{const u=d/5,scale=10**Math.floor(Math.log10(u));return [1,2,2.5,5,10].map(x=>x*scale).find(x=>x>=u)};
+ const neat=n=>String(+n.toPrecision(4));
+ for(let s=tickStep(x1-x0),x=Math.ceil(x0/s)*s,i=0;x<=x1+1e-10&&i<10;x+=s,i++){
+  let [xx]=p([x,0]);stroke([[x,y0],[x,y1]],p,"#e2ebe6",1);label(neat(x),xx,bottom+20,"center");
+ }
+ for(let s=tickStep(y1-y0),y=Math.ceil(y0/s)*s,i=0;y<=y1+1e-10&&i<10;y+=s,i++){
+  let [,yy]=p([0,y]);stroke([[x0,y],[x1,y]],p,"#e2ebe6",1);label(neat(y),left-9,yy+4,"right");
+ }
+ ctx.strokeStyle="#afc2ba";ctx.lineWidth=1;ctx.strokeRect(left,top,right-left,bottom-top);
+ if(x0<0&&x1>0)stroke([[0,y0],[0,y1]],p,"#a9b7b2",1.3);
+ if(y0<0&&y1>0)stroke([[x0,0],[x1,0]],p,"#a9b7b2",1.3);
+ label(figure.x,(left+right)/2,h-10,"center");
+ if(figure.y){ctx.save();ctx.translate(19,(top+bottom)/2);ctx.rotate(-Math.PI/2);label(figure.y,0,0,"center");ctx.restore();}
+ ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+ figure.series.forEach((s,i)=>{
+  let col=ink[i%ink.length];
+  if(s.fill){stroke(s.points,p,"#dcefe7b8",1,false,true);return;}
+  if(s.marks){s.points.filter(v=>v.every(Number.isFinite)).forEach(v=>mark(v,p,col,s.open));return;}
+  let points=[];
+  for(const v of s.points){
+   if(v.every(Number.isFinite)){points.push(v);}
+   else {stroke(points,p,col,2.65,s.dash);points=[];}
+  }
+  stroke(points,p,col,2.65,s.dash);
+ });ctx.restore();
+};
+
+const el=id=>document.getElementById(id);
+const canonical=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const progressKey="cdmv-taller20-v1";
+let solved={};
+try{const value=JSON.parse(localStorage.getItem(progressKey)||"{}"); if(value && typeof value==="object")solved=value;}catch{}
+let currentChapter=0,tier=0,slot=0;
+let current;
+const id=()=>[currentChapter,tier,slot].join(":");
+const count=(c,level)=>Array.from({length:20},(_,i)=>i).filter(i=>(level===undefined||Math.floor(i/5)===level)&&solved[c+":"+Math.floor(i/5)+":"+(i%5)]).length;
+const make=(tag,text,attrs={})=>{const result=document.createElement(tag);result.textContent=text;for(const [k,v] of Object.entries(attrs))result.setAttribute(k,v);return result};
+const button=(txt,props,fn)=>{const b=make("button",txt,{type:"button",...props}); b.addEventListener("click",fn);return b};
+const chapterName=i=>i===34?"Ampliación":"Capítulo "+(i+1);
+function renderChapters(){
+ const needle=canonical(el("search").value);
+ const match=titles.map((name,i)=>({name,i})).filter(({name,i})=>/^\d+$/.test(needle)?i+1===Number(needle):canonical(chapterName(i)+" "+name).includes(needle));
+ const nav=el("chapters");
+ nav.replaceChildren(...match.map(({name,i})=>{
+  const b=button("",{"class":"chapter","aria-current":i===currentChapter?"true":"false"},()=>{currentChapter=i;tier=0;slot=0;render();el("exercise-title").focus();});
+  b.append(make("span",i===34?"A":String(i+1).padStart(2,"0"),{class:"chapter-number"}),make("span",name),make("small",count(i)+"/20"));
+  return b;
+ }));
+ el("no-results").hidden=match.length!==0;
+}
+function renderNavigation(){
+ renderChapters();
+ el("counter").textContent=titles.reduce((total,_,i)=>total+count(i),0)+" / "+(titles.length*20)+" resueltos";
+ el("chapter-progress").textContent=count(currentChapter)+" / 20";
+ el("tiers").replaceChildren(...tiers.map((t,i)=>button(t,{"class":"tab","aria-pressed":String(i===tier)},()=>{
+  tier=i;slot=0;render();
+  el("exercise-title").focus();
+ })));
+ el("numbers").replaceChildren(...Array.from({length:5},(_,i)=>{
+  const complete=!!solved[currentChapter+":"+tier+":"+i],n=tier*5+i+1;
+  return button(String(n),{"class":"number"+(complete?" complete":""),"aria-pressed":String(i===slot),"aria-label":"Ejercicio "+n+(complete?", resuelto":"")},()=>{slot=i;render();el("exercise-title").focus();});
+ }));
+ el("prev").disabled=tier===0&&slot===0;
+ el("next").disabled=tier===3&&slot===4;
+}
+function render(){
+ current=bank[currentChapter][tier](input(slot));
+ rotation=-.72;
+ el("scope").textContent=chapterName(currentChapter);
+ el("title").textContent=titles[currentChapter];
+ el("exercise-title").textContent="Ejercicio "+(tier*5+slot+1)+" de 20";
+ el("level-label").textContent=tiers[tier];
+ el("question").innerHTML=current.question;
+ el("message").hidden=true;
+ el("hint").hidden=true;
+ el("hint-button").setAttribute("aria-expanded","false");
+ el("hint").innerHTML=current.hint;
+ el("solution").open=false;
+ el("steps").replaceChildren(...current.steps.map(([label,body])=>{
+  const li=make("li","");const heading=make("h4",label);const p=make("p","");p.innerHTML=body;li.append(heading,p);return li;
+ }));
+ el("caption").textContent=current.figure.caption;
+ el("plot").setAttribute("aria-label",current.figure.caption);
+ el("rotate").hidden=!current.figure.meshes;
+ const refs=current.figure.meshes?[...current.figure.meshes,...current.figure.paths]:current.figure.series;
+ el("legend").replaceChildren(...refs.map((item,i)=>{
+  const tag=make("li","");
+  const mark=make("span","",{class:"swatch"+(item.dash?" dashed":"")+(item.open?" open":"")});
+  const color=item.fill?"#9accb8":ink[i%ink.length];mark.style.setProperty("--swatch",color);
+  tag.append(mark,make("span",item.label));return tag;
+ }).filter((_,i)=>refs[i].label));
+ el("input").replaceChildren();
+ if(current.choices){
+  el("answer-legend").textContent="Elige una respuesta";
+  const shift=(slot+tier+currentChapter+1)%current.choices.length;
+  const shuffled=current.choices.slice(shift).concat(current.choices.slice(0,shift));
+  for(const option of shuffled){
+   const label=make("label","",{class:"option"});
+   label.append(make("input","",{type:"radio",name:"answer",value:option}),make("span",option));
+   el("input").append(label);
+  }
+ }else{
+  el("answer-legend").textContent="Escribe tu respuesta";
+  el("input").append(make("input","",{type:"text",name:"answer","aria-label":"Respuesta numérica",autocomplete:"off",placeholder:"Ej. −2,5 o −5/2",spellcheck:"false"}));
+ }
+ renderNavigation();
+}
+function parse(raw){
+ const text=raw.trim().replace(/−/g,"-").replace(/\s/g,"").replace(/,/g,".");
+ const number=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+ const values=text.split("/");
+ if(values.length>2||values.some(v=>!number.test(v)))return NaN;
+ return values.length===2?Number(values[0])/Number(values[1]):Number(values[0]);
+}
+function judge(q,value){
+ if(value===null||!String(value).trim())return null;
+ if(q.choices)return value===q.answer;
+ const n=parse(String(value));if(!Number.isFinite(n))return null;
+ return Math.abs(n-q.answer)<(Number.isInteger(q.answer)?1e-8:0.000501);
+}
+el("form").addEventListener("submit",event=>{
+ event.preventDefault();
+ const answer=new FormData(event.currentTarget).get("answer");
+ const result=judge(current,answer);
+ const msg=el("message");msg.hidden=false;
+ msg.className="message "+(result===true?"good":"");
+ msg.textContent=result===null?(current.choices?"Elige una opción.":"Escribe un número, un decimal o una fracción con denominador distinto de cero."):result?"Correcto. Puedes pasar al siguiente ejercicio.":"El resultado aún no coincide. Prueba con la pista o revisa el procedimiento.";
+ if(result===true){solved[id()]=true;try{localStorage.setItem(progressKey,JSON.stringify(solved));}catch{}renderNavigation();}
+});
+el("hint-button").addEventListener("click",()=>{
+ const hint=el("hint");hint.hidden=!hint.hidden;el("hint-button").setAttribute("aria-expanded",String(!hint.hidden));
+});
+el("search").addEventListener("input",renderChapters);
+el("solution").addEventListener("toggle",()=>{if(el("solution").open)drawPlot(el("plot"),current.figure);});
+function shift(by){
+ const next=tier*5+slot+by;
+ if(next<0||next>=20)return;
+ tier=Math.floor(next/5);slot=next%5;render();el("exercise-title").focus();
+}
+el("prev").addEventListener("click",()=>shift(-1));
+el("next").addEventListener("click",()=>shift(1));
+for(const [name,offset] of [["left",-.32],["right",.32]]){
+ el("rotate-"+name).addEventListener("click",()=>{rotation+=offset;drawPlot(el("plot"),current.figure);});
+}
+render();
+
+</script></body></html>
